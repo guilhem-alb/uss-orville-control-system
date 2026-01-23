@@ -1,0 +1,182 @@
+@startuml
+skinparam classAttributeIconSize 0
+abstract Moteur {
+  #powerLevel: int
+  #angle: float
+  +rotate()
+}
+
+abstract MoteurAuxiliaire
+
+Moteur <|-- MIE3
+Moteur <|-- MoteurAuxiliaire
+
+MoteurAuxiliaire <|-- MA4
+MoteurAuxiliaire <|-- MA8
+MoteurAuxiliaire <|-- MA22
+
+abstract Bouclier {
+  #powerLevel: int
+  #position: Position
+}
+
+class Canon {
+  -position: Position
+  -angle: float
+  +rotate()
+  +shoot()
+}
+
+enum Position {
+  FRONT
+  BACK
+}
+
+Bouclier <.. Position
+Canon <.. Position
+
+Bouclier <|-- B10
+Bouclier <|-- B24
+
+abstract Scanner {
+  +detect()
+}
+
+Scanner <|-- S00
+Scanner <|-- S42
+
+class PanneauSolaire {
+  +generateEnergy()
+}
+class Generateur {
+  -energyLevel: float
+  +storeEnergy()
+}
+
+abstract Composant {
+  #state: {on, off, down}
+  +maintenance()
+  +toggle()
+}
+
+Composant <|-- Moteur
+Composant <|-- Bouclier
+Composant <|-- Scanner
+Composant <|-- Canon
+Composant <|-- PanneauSolaire
+Composant <|-- Generateur
+
+class Capteur {
+  +readState()
+}
+
+class ModuleDeReparation {
+  +repare()
+}
+
+Composant *-- Capteur
+Composant *-- ModuleDeReparation
+
+interface ConsommationEnergie {
+  +consume()
+}
+
+ConsommationEnergie <|.. Scanner
+ConsommationEnergie <|.. Canon
+
+interface ConsommationReglable {
+  +setPower()
+}
+
+ConsommationEnergie  <|-- ConsommationReglable
+ConsommationReglable <|.. Moteur
+ConsommationReglable <|.. Bouclier
+
+class SystemeEnergie {
+  -energyLevel: float
+  -energyThreshold: float
+  +checkLevel()
+  +switchEnergyMode()
+}
+
+SystemeEnergie o-- PanneauSolaire
+SystemeEnergie o-- Generateur
+SystemeEnergie o-- ConsommationEnergie
+
+class PlanificateurItineraire {
+  +calculateTriplets()
+}
+
+class SystemeDeNavigation {
+  -destination
+  +applyPlan()
+  +checkNavigation()
+}
+
+SystemeDeNavigation *-- PlanificateurItineraire
+SystemeDeNavigation o-- GestionnaireDeplacement
+SystemeDeNavigation o--- SystemeEnergie
+
+class GestionnaireTir {
+  +destroyObject()
+}
+
+GestionnaireTir o-- Canon
+GestionnaireTir o-- Bouclier
+
+class GestionnaireDeplacement {
+  -v: float
+  -c: float
+  -t: float
+  +setupTrajectory()
+}
+
+GestionnaireDeplacement o-- Moteur
+GestionnaireDeplacement o-- ConsommationReglable
+
+class DetecteurCollision {
+  +checkObjectsInPath()
+}
+
+DetecteurCollision o-- Scanner
+SystemeDeNavigation o-- DetecteurCollision
+
+interface EvitementObstacle {
+  +avoid()
+}
+
+EvitementObstacle <|.. GestionnaireDeplacement
+EvitementObstacle <|.. GestionnaireTir
+
+class StrategieEvitement {
+  -strategy: {destroy, dodge}
+  +chooseStrategy()
+  +applyStrategy()
+}
+
+StrategieEvitement o-- EvitementObstacle
+SystemeDeNavigation o-- StrategieEvitement
+
+class PanneauDeControle {
+  +startFlight()
+  +stopFlight()
+  +shoot()
+  +printEnergyLevel()
+}
+
+PanneauDeControle --- SystemeDeNavigation
+PanneauDeControle --- GestionnaireTir
+PanneauDeControle <... SystemeEnergie
+
+class GestionnaireHyperdrive {
+  +toggleHyperDrive()
+}
+
+GestionnaireHyperdrive o-- Bouclier
+GestionnaireHyperdrive o-- SH9
+GestionnaireHyperdrive o-- Moteur
+Composant <|-- SH9
+
+
+GestionnaireDeplacement o-- GestionnaireHyperdrive
+@enduml
