@@ -180,4 +180,29 @@ ConsommationEnergie <|.. SH9
 
 
 GestionnaireDeplacement o-- GestionnaireHyperdrive
+
+class Coordonnees {
+  -x: double
+  -y: double
+  -z: double
+}
+
+enum TypeObjetSpatial {
+  ASTEROIDE
+  COMETE
+  DEBRIS
+  VAISSEAU
+  PROJECTILE
+}
+
+class ObjetSpatial {
+  -type: TypeObjetSpatial
+}
+
+Scanner ..> ObjetSpatial
+ObjetSpatial <.. TypeObjetSpatial
+ObjetSpatial *-- Coordonnees
+Canon *-- Coordonnees
+Moteur *-- Coordonnees
+SystemeDeNavigation *-- Coordonnees
 @enduml
