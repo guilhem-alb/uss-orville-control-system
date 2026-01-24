@@ -1,4 +1,4 @@
-package orville.composants;
+package orville.composants.deplacement;
 
 public class MIE3 extends Moteur {
     @Override

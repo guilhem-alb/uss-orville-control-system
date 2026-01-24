@@ -6,6 +6,7 @@ Pour afficher le diagramme de classes class.puml:
 - Installer l'extension PlantUML.
 - Appuyer sur ALT + D depuis le fichier.
 
+![Diagramme de classes](docs/class.png)
 ## Build
 
 ### Installation

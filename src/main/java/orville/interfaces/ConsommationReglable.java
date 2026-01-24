@@ -1,7 +1,7 @@
 package orville.interfaces;
 
-public interface ConsommationReglable {
+public interface ConsommationReglable extends ConsommationEnergie {
     
-void setPower(int power);
+    void setPower(int power);
 
 }

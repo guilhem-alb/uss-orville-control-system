@@ -176,6 +176,7 @@ GestionnaireHyperdrive o-- Bouclier
 GestionnaireHyperdrive o-- SH9
 GestionnaireHyperdrive o-- Moteur
 Composant <|-- SH9
+ConsommationEnergie <|.. SH9
 
 
 GestionnaireDeplacement o-- GestionnaireHyperdrive

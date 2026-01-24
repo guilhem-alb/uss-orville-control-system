@@ -1,4 +1,5 @@
-package orville.composants;
+package orville.composants.deplacement;
+import orville.composants.Composant;
 import orville.interfaces.ConsommationReglable;
 
 public abstract class Moteur extends Composant implements ConsommationReglable {

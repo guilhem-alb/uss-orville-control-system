@@ -1,4 +1,4 @@
-package orville.composants;
+package orville.composants.deplacement;
 
 public abstract class MoteurAuxiliaire extends Moteur {
 }
