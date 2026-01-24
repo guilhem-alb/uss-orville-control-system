@@ -11,6 +11,13 @@ public class Vecteur3D {
         this.z = z;
     }
 
+    /** Constructeur de copie. */
+    public Vecteur3D(Vecteur3D v) {
+        this.x = v.getX();
+        this.y = v.getY();
+        this.z = v.getZ();
+    }
+
     public double getX() {
         return x;
     }
@@ -41,6 +48,14 @@ public class Vecteur3D {
         return new Vecteur3D(x, y, z);
     }
 
+    public static Vecteur3D add(Vecteur3D v1, Vecteur3D v2) {
+        return new Vecteur3D(v1.getX() + v2.getX(), v1.getY() + v2.getY(), v1.getZ() + v2.getZ());
+    }
+
+    public static Vecteur3D multiply(Vecteur3D v, double s) {
+        return new Vecteur3D(v.getX() * s, v.getY() * s, v.getZ() * s);
+    }
+
     public double norm() {
         return Math.sqrt(Vecteur3D.dotProduct(this, this));
     }
@@ -52,6 +67,12 @@ public class Vecteur3D {
             this.y /= norm;
             this.z /= norm;
         }
+    }
+
+    public void scale(double s) {
+        this.x = x * s;
+        this.y = y * s;
+        this.z = z * s;
     }
 
     /** Translation linéaire */

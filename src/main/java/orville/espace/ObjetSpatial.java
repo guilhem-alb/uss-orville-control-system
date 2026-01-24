@@ -1,16 +1,18 @@
 package orville.espace;
 
+import orville.geometry.Vecteur3D;
+
 public class ObjetSpatial {
-    private final Coordonnees coordonnees;
+    private final Vecteur3D coordinates;
     private final TypeObjetSpatial type;
 
-    public ObjetSpatial(Coordonnees coordonnees, TypeObjetSpatial type) {
-        this.coordonnees = coordonnees;
+    public ObjetSpatial(Vecteur3D coordinates, TypeObjetSpatial type) {
+        this.coordinates = coordinates;
         this.type = type;
     }
 
-    public Coordonnees getCoordonnees() {
-        return coordonnees;
+    public Vecteur3D getCoordonnees() {
+        return coordinates;
     }
 
     public TypeObjetSpatial getType() {

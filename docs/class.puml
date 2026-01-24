@@ -181,7 +181,7 @@ ConsommationEnergie <|.. SH9
 
 GestionnaireDeplacement o-- GestionnaireHyperdrive
 
-class Coordonnees {
+class Vecteur3D {
   -x: double
   -y: double
   -z: double
