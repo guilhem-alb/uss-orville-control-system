@@ -1,46 +1,48 @@
 package orville.composants.deplacement;
 
 import orville.composants.Composant;
-import orville.geometry.Angle;
 import orville.geometry.Vecteur3D;
 import orville.interfaces.ConsommationReglable;
 
-public abstract class Moteur extends Composant implements ConsommationReglable, Propulseur{
-    protected final double consumptionRate;
-    protected final double speedRate;
-    protected final Vecteur3D relativeCoordinates;
+public abstract class Moteur extends Composant implements ConsommationReglable, Propulseur {
+    protected final double consumptionRate; // e.p^-1
+    protected final double speedRate; // km.s^-1.p^-1
 
-    protected int powerLevel = 0;
+    protected double maxPower = 100;
+    protected double powerLevel = 0;
     protected Vecteur3D directionVector = new Vecteur3D(1, 0, 0);
 
-    protected Moteur(Vecteur3D relativeCoordinates, double speedRate, double consumptionRate) {
-        this.relativeCoordinates = new Vecteur3D(relativeCoordinates);
+    protected Moteur(double speedRate, double consumptionRate) {
         this.speedRate = speedRate;
         this.consumptionRate = consumptionRate;
     }
 
-    public Vecteur3D getRelativeCoordinates() {
-        return new Vecteur3D(relativeCoordinates);
+    protected void setPower(double power) {
+        power = Math.max(Math.min(power, maxPower), 0);
+        this.powerLevel = power;
     }
     
-    public void rotate(Angle yaw, Angle pitch) {
-        directionVector.rotate(yaw, pitch);
-    }
-
+    // Interface ConsommationReglable
     @Override
     public double consume() {
         return this.powerLevel * this.consumptionRate;
     }
 
     @Override
-    public void setPower(int power) {
-        assert power >= 0 && power <= 100;
-        this.powerLevel = power;
+    public void setMaxConsumption(double max) {
+        this.maxPower = Math.min(max / consumptionRate, 100);
+    }
+
+    // Interface Propulseur
+    @Override
+    public void applyDesiredVector(Vecteur3D v) {
+        this.setPower(v.norm() / speedRate);
+        this.directionVector = new Vecteur3D(v);
+        this.directionVector.normalize();
     }
 
     @Override
     public Vecteur3D getPropulsionVector() {
-        this.directionVector.normalize();
         return Vecteur3D.multiply(directionVector, speedRate * powerLevel);
     }
 }

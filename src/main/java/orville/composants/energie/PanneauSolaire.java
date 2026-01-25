@@ -1,5 +1,13 @@
 package orville.composants.energie;
 
-public class PanneauSolaire extends Composant {
+import orville.composants.Composant;
 
+public class PanneauSolaire extends Composant {
+    private static final double EFFICIENCY = 0.01;
+
+    public PanneauSolaire() {}
+
+    public double generate() {
+        return EFFICIENCY;
+    }
 }

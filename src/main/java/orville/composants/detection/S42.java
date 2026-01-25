@@ -1,0 +1,12 @@
+package orville.composants.detection;
+
+import orville.geometry.Vecteur3D;
+
+public class S42 extends Scanner {
+    private static final double CONSUMPTION = 0.01;
+    private static final double RANGE = 1000000;
+    
+    public S42(Vecteur3D orientation) {
+        super(RANGE, CONSUMPTION, orientation);
+    }
+}

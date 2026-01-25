@@ -1,8 +1,38 @@
 package orville.composants.deplacement;
 
 import orville.composants.Composant;
+import orville.geometry.Vecteur3D;
 import orville.interfaces.ConsommationEnergie;
 
-public class SH9 extends Composant implements ConsommationEnergie {
+/**
+ * Propulseur Hyperdrive
+ * Accélère le vaisseau avec une force élevée et constante.
+ * Consommation élevée.
+ */
+public class SH9 extends Composant implements ConsommationEnergie, Propulseur {
+    private static final double FORCE_FACTOR = 1000000;
+    private static final double CONSUMPTION = 100;
 
+    private Vecteur3D directionVector;
+
+    public SH9() {
+        this.directionVector = new Vecteur3D(1, 0, 0);
+    }
+    // interface ConsommationEnergie
+    @Override
+    public double consume() {
+        return SH9.CONSUMPTION;
+    }
+
+    // interface Propulseur
+    @Override
+    public void applyDesiredVector(Vecteur3D v) {
+        directionVector = new Vecteur3D(v);
+        directionVector.normalize();
+    }
+
+    @Override
+    public Vecteur3D getPropulsionVector() {
+        return Vecteur3D.multiply(directionVector, SH9.FORCE_FACTOR);
+    }
 }
