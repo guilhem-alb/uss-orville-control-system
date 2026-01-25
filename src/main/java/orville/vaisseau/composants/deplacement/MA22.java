@@ -1,4 +1,4 @@
-package orville.composants.deplacement;
+package orville.vaisseau.composants.deplacement;
 
 public class MA22 extends MoteurAuxiliaire {
     private static final double SPEED_RATE = 0.005;

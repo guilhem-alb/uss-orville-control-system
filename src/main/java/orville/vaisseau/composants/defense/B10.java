@@ -1,6 +1,6 @@
-package orville.composants.defense;
+package orville.vaisseau.composants.defense;
 
-import orville.composants.Position;
+import orville.vaisseau.composants.Position;
 
 public class B10 extends Bouclier {
     private static final Position POSITION = Position.ARRIERE;

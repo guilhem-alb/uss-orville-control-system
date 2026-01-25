@@ -1,4 +1,4 @@
-package orville.composants;
+package orville.vaisseau.composants;
 
 public abstract class Composant {
     protected enum State {on,off,down}

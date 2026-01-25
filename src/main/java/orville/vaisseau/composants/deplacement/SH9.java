@@ -1,15 +1,15 @@
-package orville.composants.deplacement;
+package orville.vaisseau.composants.deplacement;
 
-import orville.composants.Composant;
+import orville.vaisseau.composants.Composant;
+import orville.vaisseau.composants.energie.IConsommationEnergie;
 import orville.geometry.Vecteur3D;
-import orville.interfaces.ConsommationEnergie;
 
 /**
  * Propulseur Hyperdrive
  * Accélère le vaisseau avec une force élevée et constante.
  * Consommation élevée.
  */
-public class SH9 extends Composant implements ConsommationEnergie, Propulseur {
+public class SH9 extends Composant implements IConsommationEnergie, IPropulseur {
     private static final double FORCE_FACTOR = 1000000;
     private static final double CONSUMPTION = 100;
 

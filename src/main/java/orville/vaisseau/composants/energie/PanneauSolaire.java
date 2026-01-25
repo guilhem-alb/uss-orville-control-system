@@ -1,6 +1,6 @@
-package orville.composants.energie;
+package orville.vaisseau.composants.energie;
 
-import orville.composants.Composant;
+import orville.vaisseau.composants.Composant;
 
 public class PanneauSolaire extends Composant {
     private static final double EFFICIENCY = 0.01;

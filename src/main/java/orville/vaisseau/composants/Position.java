@@ -1,4 +1,4 @@
-package orville.composants;
+package orville.vaisseau.composants;
 
 /**
  * Représente la position sur le vaisseau de ses éléments.

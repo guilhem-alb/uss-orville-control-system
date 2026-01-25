@@ -1,4 +1,4 @@
-package orville.composants.deplacement;
+package orville.vaisseau.composants.deplacement;
 
 public class MIE3 extends Moteur {
     private static final double SPEED_RATE = 1000;

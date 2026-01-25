@@ -1,10 +1,10 @@
-package orville.composants.deplacement;
+package orville.vaisseau.composants.deplacement;
 
-import orville.composants.Composant;
 import orville.geometry.Vecteur3D;
-import orville.interfaces.ConsommationReglable;
+import orville.vaisseau.composants.Composant;
+import orville.vaisseau.composants.energie.IConsommationReglable;
 
-public abstract class Moteur extends Composant implements ConsommationReglable, Propulseur {
+public abstract class Moteur extends Composant implements IConsommationReglable, IPropulseur {
     protected final double consumptionRate; // e.p^-1
     protected final double speedRate; // km.s^-1.p^-1
 

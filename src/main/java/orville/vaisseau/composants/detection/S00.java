@@ -1,4 +1,4 @@
-package orville.composants.detection;
+package orville.vaisseau.composants.detection;
 
 import orville.geometry.Vecteur3D;
 

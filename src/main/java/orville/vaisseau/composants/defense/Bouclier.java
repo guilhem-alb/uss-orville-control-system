@@ -1,10 +1,10 @@
-package orville.composants.defense;
+package orville.vaisseau.composants.defense;
 
-import orville.composants.Composant;
-import orville.composants.Position;
-import orville.interfaces.ConsommationReglable;
+import orville.vaisseau.composants.Composant;
+import orville.vaisseau.composants.Position;
+import orville.vaisseau.composants.energie.IConsommationReglable;
 
-public abstract class Bouclier extends Composant implements ConsommationReglable {
+public abstract class Bouclier extends Composant implements IConsommationReglable {
     protected final double consumptionRate;
 
     protected double maxPower = 100;
