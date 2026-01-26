@@ -25,7 +25,9 @@ public abstract class Moteur extends Composant implements IConsommationReglable,
     // Interface ConsommationReglable
     @Override
     public double consume() {
-        return this.powerLevel * this.consumptionRate;
+        if (isActive())
+            return this.powerLevel * this.consumptionRate;
+        return 0;
     }
 
     @Override
@@ -43,6 +45,8 @@ public abstract class Moteur extends Composant implements IConsommationReglable,
 
     @Override
     public Vecteur3D getPropulsionVector() {
-        return Vecteur3D.multiply(directionVector, speedRate * powerLevel);
+        if (isActive())
+            return Vecteur3D.multiply(directionVector, speedRate * powerLevel);
+        return new Vecteur3D(0, 0, 0);
     }
 }

@@ -1,6 +1,7 @@
 package orville.geometry;
 
 public class Vecteur3D {
+    private static final double epsilon = 1;
     private double x;
     private double y;
     private double z;
@@ -139,5 +140,9 @@ public class Vecteur3D {
     public void rotate(Angle yaw, Angle pitch) {
         this.rotateY(yaw);
         this.rotateZ(pitch);
+    }
+
+    public boolean isNullVector() {
+        return x < epsilon && y < epsilon && z < epsilon;
     }
 }

@@ -3,6 +3,7 @@ package orville.vaisseau.composants.detection;
 import java.util.List;
 
 import orville.espace.Espace;
+import orville.espace.ObjetAvecDistance;
 import orville.espace.ObjetSpatial;
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
@@ -33,15 +34,15 @@ public abstract class Scanner extends Composant implements IConsommationEnergie 
         return colFactor >= VISION_RANGE;
     }
 
-    public ObjetSpatial detect() {
-        List<Espace.ObjetAvecDistance> objects = Espace.getInstance().getSortedObjects();
-        for (Espace.ObjetAvecDistance o : objects) {
+    public ObjetAvecDistance detect() {
+        List<ObjetAvecDistance> objects = Espace.getInstance().getSortedObjects();
+        for (ObjetAvecDistance o : objects) {
             if (o.distance > range) {
                 return null; // Les objets restants sont en dehors du champ de vision
             }
 
             if (isInLineOfSight(o.object)) { 
-                return o.object; // Les objets plus lointains sont cachés par celui là
+                return o; // Les objets plus lointains sont cachés par celui là
             }
         }
 
@@ -51,6 +52,8 @@ public abstract class Scanner extends Composant implements IConsommationEnergie 
     // interface ConsommationEnergie
     @Override
     public double consume() {
-        return this.consumption;
+        if (isActive())
+            return this.consumption;
+        return 0;
     }
 }

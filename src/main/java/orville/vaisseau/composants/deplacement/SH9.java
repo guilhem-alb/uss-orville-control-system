@@ -1,8 +1,8 @@
 package orville.vaisseau.composants.deplacement;
 
+import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
-import orville.geometry.Vecteur3D;
 
 /**
  * Propulseur Hyperdrive
@@ -21,7 +21,9 @@ public class SH9 extends Composant implements IConsommationEnergie, IPropulseur 
     // interface ConsommationEnergie
     @Override
     public double consume() {
-        return SH9.CONSUMPTION;
+        if (isActive())
+            return SH9.CONSUMPTION;
+        return 0;
     }
 
     // interface Propulseur
@@ -33,6 +35,8 @@ public class SH9 extends Composant implements IConsommationEnergie, IPropulseur 
 
     @Override
     public Vecteur3D getPropulsionVector() {
-        return Vecteur3D.multiply(directionVector, SH9.FORCE_FACTOR);
+        if (isActive())
+            return Vecteur3D.multiply(directionVector, SH9.FORCE_FACTOR);
+        return new Vecteur3D(0, 0, 0);
     }
 }

@@ -3,18 +3,20 @@ package orville.vaisseau.composants.armement;
 import orville.espace.Espace;
 import orville.espace.ObjetSpatial;
 import orville.espace.TypeObjetSpatial;
+import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.Position;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
-import orville.geometry.Vecteur3D;
 
 public class Canon extends Composant implements IConsommationEnergie {
     private static final double CONS_PER_SHOT = 10;
     private static final double PROJECTILE_SPEED = 1000000; // km.s^-1
-    
+    private static final int WINDUP_SPEED = 10; //
+
     private final Position pos;
 
-    private double next_consumption = 0;
+    private int timeToNextShot = 0;
+    private double nextConsumption = 0;
 
     public Canon(Position pos) {
         this.pos = pos;
@@ -24,8 +26,15 @@ public class Canon extends Composant implements IConsommationEnergie {
         return this.pos;
     }
 
-    public void shoot_at(Vecteur3D target) {
-        next_consumption += CONS_PER_SHOT;
+    public boolean canShoot() {
+        return timeToNextShot <= 0 && this.isActive();
+    }
+
+    public void shootAt(Vecteur3D target) {
+        if (!canShoot())
+            return;
+
+        nextConsumption += CONS_PER_SHOT;
         Vecteur3D position = Espace.getInstance().getShipCoordinates();
 
         Vecteur3D direction = Vecteur3D.substract(target, position);
@@ -37,13 +46,26 @@ public class Canon extends Composant implements IConsommationEnergie {
                                                     direction);
 
         Espace.getInstance().spawnObject(projectile);
+
+        this.timeToNextShot = WINDUP_SPEED;
+    }
+
+    @Override
+    public void update() {
+        super.update();
+        if (this.timeToNextShot > 0) {
+            this.timeToNextShot--;
+        }
     }
 
     // interface ConsommationEnergie
     @Override
     public double consume() {
-        double curr_cons = next_consumption;
-        next_consumption = 0;
-        return curr_cons;
+        if (isActive()) {
+            double curr_cons = nextConsumption;
+            nextConsumption = 0;
+            return curr_cons;
+        }
+        return 0;
     }
 }

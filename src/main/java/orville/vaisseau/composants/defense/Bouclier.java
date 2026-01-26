@@ -10,7 +10,7 @@ public abstract class Bouclier extends Composant implements IConsommationReglabl
     protected double maxPower = 100;
     protected double powerLevel = 0;
 
-    protected final Position position;
+    private final Position position;
     
     protected Bouclier(double consumptionRate, Position position) {
         this.consumptionRate = consumptionRate;
@@ -22,9 +22,15 @@ public abstract class Bouclier extends Composant implements IConsommationReglabl
         this.powerLevel = power;
     }
 
+    public Position getPosition() {
+        return this.position;
+    }
+
     @Override
     public double consume() {
-        return this.powerLevel * this.consumptionRate;
+        if (isActive())
+            return this.powerLevel * this.consumptionRate;
+        return 0;
     }
 
     @Override

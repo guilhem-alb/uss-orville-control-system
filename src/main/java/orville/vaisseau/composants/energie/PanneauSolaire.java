@@ -8,6 +8,8 @@ public class PanneauSolaire extends Composant {
     public PanneauSolaire() {}
 
     public double generate() {
-        return EFFICIENCY;
+        if (isActive())
+            return EFFICIENCY;
+        return 0;
     }
 }

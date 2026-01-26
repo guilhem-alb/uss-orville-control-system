@@ -3,11 +3,13 @@ package orville.espace;
 import orville.geometry.Vecteur3D;
 
 public class ObjetSpatial {
-    private Vecteur3D coordinates;
+    private final Vecteur3D coordinates;
+    private final Vecteur3D speedVector;
     private final TypeObjetSpatial type;
 
-    private Vecteur3D speedVector;
-
+    /**
+     * Objet statique.
+     */
     public ObjetSpatial(Vecteur3D coordinates, TypeObjetSpatial type) {
         this.coordinates = coordinates;
         this.type = type;
@@ -30,10 +32,6 @@ public class ObjetSpatial {
 
     public Vecteur3D getSpeedVector() {
         return new Vecteur3D(speedVector);
-    }
-
-    public void setSpeedVector(Vecteur3D speedVector) {
-        this.speedVector = speedVector;
     }
 
     public void move() {

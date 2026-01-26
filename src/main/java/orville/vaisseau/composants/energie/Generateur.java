@@ -21,35 +21,21 @@ public class Generateur extends Composant {
         return this.chargeLevel;
     }
 
-    /**
-     * Récupération d'énergie stockée dans le générateur.
-     * @param amount
-     * Quantité d'énergie demandée au générateur;
-     * @return
-     * La quantité d'énergie fournie réélement par le générateur.
-     */
-    public double consume(double amount) {
-        assert amount >= 0;
+        /**
+         * Récupération d'énergie stockée dans le générateur.
+         * @param amount
+         * Quantité d'énergie demandée ou fournie au générateur;
+         * @return
+         * Le changement d'énergie dans le générateur.
+         */
+        public double changeLevel(double amount) {
+            if (isActive()) {
+                double prevCharge = chargeLevel; 
 
-        double energyGiven = Math.min(amount, this.chargeLevel);
-
-        this.chargeLevel -= energyGiven;
-        return energyGiven;
-    }
-    
-    /**
-     * Stockage d'énergie dans le générateur.
-     * @param amount
-     * Quantité d'énergie donnée au générateur;
-     * @return
-     * La quantité d'énergie réélement stockée par le générateur.
-     */
-    public double charge(double amount) {
-        assert amount >= 0;
-
-        double energyRecharged = Math.min(capacite - chargeLevel, amount);
-        
-        this.chargeLevel += energyRecharged;
-        return energyRecharged;
-    }
+                this.chargeLevel -= amount;
+                chargeLevel = Math.max(0, Math.min(chargeLevel, capacite));
+                return (prevCharge - chargeLevel);
+            }
+            return 0;
+        }
 }
