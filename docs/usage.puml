@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+
+actor "Capitaine" as A
+
+usecase "tirer" as UC_TIRER
+usecase "scanner" as UC_SCANNER
+usecase "se déplacer" as UC_MOVE
+usecase "choisir mode\ndeplacement" as UC_MODE
+usecase "calcul d'itinéraire" as UC_ITIN
+usecase "choisir destination" as UC_DEST
+usecase "choisir vitesse" as UC_VITESSE
+usecase "verifier état" as UC_ETAT
+usecase "verifier énergie" as UC_ENERGIE
+usecase "parametrer\nboucliers" as UC_BOUCLIER
+
+A --> UC_TIRER
+A --> UC_MOVE
+A --> UC_ENERGIE
+A --> UC_ETAT
+A --> UC_BOUCLIER
+
+UC_TIRER ..> UC_SCANNER : <<extend>>
+UC_MOVE ..> UC_ITIN : <<extend>>
+UC_MOVE ..> UC_MODE : <<include>>
+UC_MOVE ..> UC_ENERGIE : <<include>>
+
+
+UC_MOVE ..> UC_ETAT : <<include>>
+
+UC_SCANNER ..> UC_MOVE : <<extend>>
+
+UC_ITIN ..> UC_VITESSE : <<include>>
+
+UC_ITIN ..> UC_DEST : <<include>>
+
+
+
+UC_ETAT ..> UC_ITIN : <<extend>>
+UC_ENERGIE ..> UC_ETAT : <<extend>>
+UC_BOUCLIER ..> UC_ETAT : <<extend>>
+
+@enduml
