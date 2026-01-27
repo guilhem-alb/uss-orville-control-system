@@ -1,7 +1,7 @@
 package orville.geometry;
 
 public class Vecteur3D {
-    private static final double epsilon = 1;
+    private static final double EPSILON = 1;
     private double x;
     private double y;
     private double z;
@@ -143,6 +143,6 @@ public class Vecteur3D {
     }
 
     public boolean isNullVector() {
-        return x < epsilon && y < epsilon && z < epsilon;
+        return x < EPSILON && y < EPSILON && z < EPSILON;
     }
 }

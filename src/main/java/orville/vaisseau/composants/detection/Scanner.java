@@ -10,7 +10,7 @@ import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
 
 public abstract class Scanner extends Composant implements IConsommationEnergie {
-    private static final double VISION_RANGE = 0.1;
+    private static final double VISION_RADIUS = 0.1; // définit le rayon du cylindre de vision
 
     protected final double consumption;
     protected final double range;
@@ -31,7 +31,7 @@ public abstract class Scanner extends Composant implements IConsommationEnergie 
 
         double colFactor = Vecteur3D.dotProduct(objDir, orientation);
 
-        return colFactor >= VISION_RANGE;
+        return colFactor >= VISION_RADIUS;
     }
 
     public ObjetAvecDistance detect() {
