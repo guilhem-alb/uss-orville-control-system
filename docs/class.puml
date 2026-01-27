@@ -3,7 +3,6 @@ skinparam classAttributeIconSize 0
 abstract Moteur {
   #powerLevel: int
   #angle: float
-  +rotate()
 }
 
 abstract MoteurAuxiliaire
@@ -22,9 +21,8 @@ abstract Bouclier {
 
 class Canon {
   -position: Position
-  -angle: float
-  +rotate()
-  +shoot()
+  +canShoot()
+  +shootAt()
 }
 
 enum Position {
@@ -50,7 +48,7 @@ class PanneauSolaire {
 }
 class Generateur {
   -energyLevel: float
-  +storeEnergy()
+  +changeLevel()
 }
 
 abstract Composant {
@@ -85,7 +83,7 @@ ConsommationEnergie <|.. Scanner
 ConsommationEnergie <|.. Canon
 
 interface ConsommationReglable {
-  +setPower()
+  +setMaxConsumption()
 }
 
 ConsommationEnergie  <|-- ConsommationReglable
@@ -110,7 +108,7 @@ class PlanificateurItineraire {
 class SystemeDeNavigation {
   -destination
   +applyPlan()
-  +checkNavigation()
+  +update()
 }
 
 SystemeDeNavigation *-- PlanificateurItineraire
@@ -128,6 +126,13 @@ class GestionnaireDeplacement {
   -v: float
   -c: float
   -t: float
+  +applyPlan()
+  -canBeUsed()
+  +updatePropulsors()
+
+
+
+
   +setupTrajectory()
 }
 
@@ -169,7 +174,8 @@ PanneauDeControle --- GestionnaireTir
 PanneauDeControle <... SystemeEnergie
 
 class GestionnaireHyperdrive {
-  +toggleHyperDrive()
+  +activateHyperdrive()
+  +stopHyperdrive()
 }
 
 GestionnaireHyperdrive o-- Bouclier
@@ -181,11 +187,7 @@ ConsommationEnergie <|.. SH9
 
 GestionnaireDeplacement o-- GestionnaireHyperdrive
 
-class Vecteur3D {
-  -x: double
-  -y: double
-  -z: double
-}
+
 
 enum TypeObjetSpatial {
   ASTEROIDE
@@ -197,6 +199,8 @@ enum TypeObjetSpatial {
 
 class ObjetSpatial {
   -type: TypeObjetSpatial
+  +move()
+  +accelerate()
 }
 
 Scanner ..> ObjetSpatial

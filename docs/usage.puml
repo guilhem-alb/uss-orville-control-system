@@ -21,7 +21,7 @@ A --> UC_ETAT
 A --> UC_BOUCLIER
 
 UC_TIRER ..> UC_SCANNER : <<extend>>
-UC_MOVE ..> UC_ITIN : <<extend>>
+UC_MOVE ..> UC_ITIN : <<include>>
 UC_MOVE ..> UC_MODE : <<include>>
 UC_MOVE ..> UC_ENERGIE : <<include>>
 
@@ -35,9 +35,9 @@ UC_ITIN ..> UC_VITESSE : <<include>>
 UC_ITIN ..> UC_DEST : <<include>>
 
 
-
 UC_ETAT ..> UC_ITIN : <<extend>>
-UC_ENERGIE ..> UC_ETAT : <<extend>>
 UC_BOUCLIER ..> UC_ETAT : <<extend>>
+UC_BOUCLIER ..> UC_ENERGIE : <<extend>>
+
 
 @enduml
