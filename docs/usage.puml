@@ -24,19 +24,12 @@ UC_TIRER ..> UC_SCANNER : <<extend>>
 UC_MOVE ..> UC_ITIN : <<include>>
 UC_MOVE ..> UC_MODE : <<include>>
 UC_MOVE ..> UC_ENERGIE : <<include>>
-
-
+UC_MOVE ..> UC_SCANNER : <<extend>>
 UC_MOVE ..> UC_ETAT : <<include>>
-
-UC_SCANNER ..> UC_MOVE : <<extend>>
-
+UC_MODE ..> UC_ETAT : <<include>>
 UC_ITIN ..> UC_VITESSE : <<include>>
-
 UC_ITIN ..> UC_DEST : <<include>>
-
-
-UC_ETAT ..> UC_ITIN : <<extend>>
-UC_BOUCLIER ..> UC_ETAT : <<extend>>
+UC_BOUCLIER ..> UC_ETAT : <<include>>
 UC_BOUCLIER ..> UC_ENERGIE : <<extend>>
 
 
