@@ -2,7 +2,7 @@
 skinparam classAttributeIconSize 0
 abstract Moteur {
   #powerLevel: int
-  #angle: float
+  #pushVector: List
 }
 
 abstract MoteurAuxiliaire
@@ -95,6 +95,7 @@ class SystemeEnergie {
   -energyThreshold: float
   +checkLevel()
   +switchEnergyMode()
+  +distributeEnergy
 }
 
 SystemeEnergie o-- PanneauSolaire
@@ -123,21 +124,12 @@ GestionnaireTir o-- Canon
 GestionnaireTir o-- Bouclier
 
 class GestionnaireDeplacement {
-  -v: float
-  -c: float
-  -t: float
   +applyPlan()
-  -canBeUsed()
   +updatePropulsors()
-
-
-
-
   +setupTrajectory()
 }
 
-GestionnaireDeplacement o-- Moteur
-GestionnaireDeplacement o-- ConsommationReglable
+GestionnaireDeplacement o-- Propulseur
 
 class DetecteurCollision {
   +checkObjectsInPath()
@@ -146,32 +138,16 @@ class DetecteurCollision {
 DetecteurCollision o-- Scanner
 SystemeDeNavigation o-- DetecteurCollision
 
-interface EvitementObstacle {
-  +avoid()
-}
-
-EvitementObstacle <|.. GestionnaireDeplacement
-EvitementObstacle <|.. GestionnaireTir
-
-class StrategieEvitement {
-  -strategy: {destroy, dodge}
-  +chooseStrategy()
-  +applyStrategy()
-}
-
-StrategieEvitement o-- EvitementObstacle
-SystemeDeNavigation o-- StrategieEvitement
-
 class PanneauDeControle {
-  +startFlight()
+  +goTo()
   +stopFlight()
-  +shoot()
+  +shootAt()
   +printEnergyLevel()
 }
 
 PanneauDeControle --- SystemeDeNavigation
 PanneauDeControle --- GestionnaireTir
-PanneauDeControle <... SystemeEnergie
+SystemeEnergie <... PanneauDeControle
 
 class GestionnaireHyperdrive {
   +activateHyperdrive()
@@ -205,8 +181,45 @@ class ObjetSpatial {
 
 Scanner ..> ObjetSpatial
 ObjetSpatial <.. TypeObjetSpatial
-ObjetSpatial *-- Coordonnees
-Canon *-- Coordonnees
-Moteur *-- Coordonnees
-SystemeDeNavigation *-- Coordonnees
+
+interface Propulseur {
+  +applyDesiredVector()
+  +getPropulsionVector()
+}
+
+Propulseur <|.. Moteur
+Propulseur <|.. SH9
+
+class GestionnaireCollision {
+  -destroy()
+  -dodge()
+  +handleCollision
+}
+
+ObjetSpatial <.. GestionnaireCollision 
+GestionnaireCollision o-- GestionnaireTir
+GestionnaireCollision o-- GestionnaireDeplacement
+
+SystemeDeNavigation *-- GestionnaireCollision
+
+class Vaisseau 
+ObjetSpatial <|-- Vaisseau
+Vaisseau *-- SystemeDeNavigation
+Vaisseau *-- PanneauDeControle
+
+class Triplet {
+  -V: double
+  -C: List
+  -T: double
+}
+
+Triplet <.. GestionnaireDeplacement
+Triplet <.. PlanificateurItineraire
+
+class Espace {
+  -resolveCollisions()
+  +simulate()
+}
+
+Espace *-- ObjetSpatial
 @enduml
