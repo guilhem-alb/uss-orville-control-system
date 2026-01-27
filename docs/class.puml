@@ -37,6 +37,8 @@ Bouclier <|-- B10
 Bouclier <|-- B24
 
 abstract Scanner {
+  -range: double
+  -orientation: List
   +detect()
 }
 
@@ -132,7 +134,7 @@ class GestionnaireDeplacement {
 GestionnaireDeplacement o-- Propulseur
 
 class DetecteurCollision {
-  +checkObjectsInPath()
+  +detectNearbyObjects()
 }
 
 DetecteurCollision o-- Scanner
@@ -193,7 +195,7 @@ Propulseur <|.. SH9
 class GestionnaireCollision {
   -destroy()
   -dodge()
-  +handleCollision
+  +handleCollision()
 }
 
 ObjetSpatial <.. GestionnaireCollision 
@@ -218,6 +220,7 @@ Triplet <.. PlanificateurItineraire
 
 class Espace {
   -resolveCollisions()
+  +spawnObject()
   +simulate()
 }
 

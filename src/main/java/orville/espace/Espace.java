@@ -18,13 +18,12 @@ public class Espace {
     private static Espace instance;
     
     private final List<ObjetSpatial> objects; // Emplacement mémoire des objets spatiaux (Vaisseau compris)
-    private final Vaisseau ship;
+    private Vaisseau ship;
     private List<ObjetAvecDistance> sortedObjects; // objets triés par distance au vaisseau
 
     private Espace() {
         this.objects = new ArrayList<>();
-        this.ship = new Vaisseau(new Vecteur3D(0, 0, 0));
-        this.objects.add(ship);
+
     }
 
     /**
@@ -54,7 +53,6 @@ public class Espace {
         for (ObjetSpatial o : objects) {
             o.move();
         }
-        ship.update();
         this.updateSortedObjects();
     }
 
@@ -73,6 +71,11 @@ public class Espace {
 
     public List<ObjetAvecDistance> getSortedObjects() {
         return Collections.unmodifiableList(this.sortedObjects);
+    }
+
+    public void spawnObject(Vaisseau ship) {
+        this.ship = ship;
+        this.objects.add(ship);
     }
 
     public void spawnObject(ObjetSpatial object) {
