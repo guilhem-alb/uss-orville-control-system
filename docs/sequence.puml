@@ -1,0 +1,48 @@
+@startuml
+participant PanneauControle
+participant SystemeNavigation
+participant PlanificateurItineraire
+participant GestionnaireDetection
+PanneauControle -> SystemeNavigation: goTo()
+SystemeNavigation -> SystemeNavigation: applyPlan()
+SystemeNavigation -> SystemeEnergie: checkLevel()
+SystemeEnergie --> SystemeNavigation
+SystemeNavigation -> PlanificateurItineraire: computeItinerary()
+PlanificateurItineraire --> SystemeNavigation
+SystemeNavigation -> SystemeNavigation: update()
+SystemeNavigation -> DetecteurCollision: detectNearbyObjects()
+DetecteurCollision -> Scanner: detect()
+Scanner --> DetecteurCollision
+DetecteurCollision --> SystemeNavigation
+SystemeNavigation -> GestionnaireCollision: handleCollisions()
+alt évitable
+GestionnaireCollision -> GestionnaireDeplacement: applyPlan()
+GestionnaireDeplacement -> Propulseur: applyDesiredVector()
+Propulseur -> GestionnaireDeplacement: getPropulsionVector()
+GestionnaireDeplacement -> Propulseur: updatePropulsors()
+Propulseur --> GestionnaireDeplacement
+GestionnaireDeplacement --> GestionnaireCollision
+else détruisible
+GestionnaireCollision -> GestionnaireTir: destroyObject()
+GestionnaireTir -> Canon: shootAt()
+Canon --> GestionnaireTir
+GestionnaireTir --> GestionnaireCollision
+end
+GestionnaireCollision --> SystemeNavigation
+SystemeNavigation -> GestionnaireDeplacement: applyPlan()
+GestionnaireDeplacement -> Propulseur: applyDesiredVector()
+Propulseur -> GestionnaireDeplacement: getPropulsionVector()
+GestionnaireDeplacement -> Propulseur: updatePropulsors()
+Propulseur --> GestionnaireDeplacement
+GestionnaireDeplacement --> SystemeNavigation
+SystemeNavigation -> SystemeEnergie: update()
+SystemeEnergie -> ConsommationEnergie: consume()
+ConsommationEnergie --> SystemeEnergie
+alt énergie < 30%
+SystemeEnergie -> PanneauSolaire: generateEnergy()
+PanneauSolaire --> SystemeEnergie
+end
+SystemeEnergie -> Generateur: changeLevel()
+Generateur --> SystemeEnergie
+SystemeEnergie --> SystemeNavigation 
+@enduml
