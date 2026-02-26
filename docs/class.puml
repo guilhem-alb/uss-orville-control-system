@@ -14,6 +14,11 @@ MoteurAuxiliaire <|-- MA4
 MoteurAuxiliaire <|-- MA8
 MoteurAuxiliaire <|-- MA22
 
+MA22<.. MoteurFactory
+MA4<.. MoteurFactory
+MA8<.. MoteurFactory
+MIE3<.. MoteurFactory
+
 abstract Bouclier {
   #powerLevel: int
   #position: Position
