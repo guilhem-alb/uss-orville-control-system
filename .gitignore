@@ -27,4 +27,4 @@ replay_pid*
 .vscode
 
 # Maven
-target/**
+target/**simcity/

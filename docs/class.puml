@@ -194,6 +194,28 @@ interface Propulseur {
   +getPropulsionVector()
 }
 
+class SystemePropulsion {
+  - propulseurs : List<Propulseur>
+  + SystemePropulsion(Builder)
+}
+
+class Builder {
+  - propulseurs : List<Propulseur>
+  + Builder()
+  + addMIE3() : Builder
+  + addMA4(int) : Builder
+  + addMA8(int) : Builder
+  + addMA22(int) : Builder
+  + addHyperdrive() : Builder
+  + build() : SystemePropulsion
+}
+Builder --- SystemePropulsion
+
+
+
+SystemePropulsion*--Propulseur
+
+
 Propulseur <|.. Moteur
 Propulseur <|.. SH9
 
