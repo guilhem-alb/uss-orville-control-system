@@ -53,6 +53,7 @@ public class App
     private static final int NUM_GENERATORS = 100;
     public static void main( String[] args )
     {
+        PanneauDeControle panel = PanneauDeControle.getInstance();
 
         List<Bouclier> shields = new ArrayList<>();
         shields.add(new B24());
