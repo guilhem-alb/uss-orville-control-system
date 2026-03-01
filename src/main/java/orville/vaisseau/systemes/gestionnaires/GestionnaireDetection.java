@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import orville.espace.ObjetAvecDistance;
+import orville.vaisseau.composants.detection.S00;
 import orville.vaisseau.composants.detection.Scanner;
 
 public class GestionnaireDetection {
@@ -23,5 +24,16 @@ public class GestionnaireDetection {
                 detectedObjects.add(detectedObject);
         }
         return new ArrayList<>(detectedObjects);
+    }
+    public boolean objetDangereuxProche() {
+        for (Scanner s : scanners) {   
+            if (s instanceof S00) {  
+                ObjetAvecDistance obj = s.detect();
+                if (obj != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

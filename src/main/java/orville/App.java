@@ -18,6 +18,7 @@ import orville.vaisseau.composants.deplacement.MA4;
 import orville.vaisseau.composants.deplacement.MA8;
 import orville.vaisseau.composants.deplacement.MIE3;
 import orville.vaisseau.composants.deplacement.Moteur;
+import orville.vaisseau.composants.deplacement.MoteurFactory;
 import orville.vaisseau.composants.deplacement.SH9;
 import orville.vaisseau.composants.detection.S00;
 import orville.vaisseau.composants.detection.S42;
@@ -47,21 +48,24 @@ public class App
     private static final int NUM_GENERATORS = 100;
     public static void main( String[] args )
     {
+        PanneauDeControle panel = PanneauDeControle.getInstance();
 
         List<Bouclier> shields = new ArrayList<>();
         shields.add(new B24());
         shields.add(new B10());
 
         List<Moteur> motors = new ArrayList<>();
-        motors.add(new MIE3());
+        motors.add(MoteurFactory.creerMoteur("MIE3"));
         for (int i = 0; i < NUM_MA4; i++) {
-            motors.add(new MA4());
+          motors.add(MoteurFactory.creerMoteur("MA4"));
         }
+
         for (int i = 0; i < NUM_MA8; i++) {
-            motors.add(new MA8());
+            motors.add(MoteurFactory.creerMoteur("MA8"));
         }
+
         for (int i = 0; i < NUM_MA22; i++) {
-            motors.add(new MA22());
+           motors.add(MoteurFactory.creerMoteur("MA22"));
         }
         SH9 hyperdriveMotor = new SH9();
 
