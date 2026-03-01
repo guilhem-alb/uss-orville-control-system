@@ -18,15 +18,28 @@ public class GestionnaireDeplacement {
     private ModeDeplacement mode = ModeDeplacement.PRECISION;
     private final GestionnaireHyperdrive gestionnaireHyperdrive;
 
-    public GestionnaireDeplacement(Vaisseau ship, List<IPropulseur> propulsors, GestionnaireHyperdrive gestionnaireHyperdrive) {
+    public GestionnaireDeplacement(
+        Vaisseau ship,
+        List<IPropulseur> propulsors,
+        GestionnaireHyperdrive gestionnaireHyperdrive
+    ) {
         this.ship = ship;
         this.propulsors = propulsors;
         this.gestionnaireHyperdrive = gestionnaireHyperdrive;
+
+        this.triplet = new Triplet(0, ship.getCoordinates(), 0);
     }
 
     public void applyPlan(Triplet t) {
-        triplet = t;
-        ModeDeplacement newMode = ModeDeplacement.modeFromSpeed(t.getV());
+        if (t == null) {
+            this.triplet = new Triplet(0.0, new Vecteur3D(ship.getCoordinates()), 0.0);
+        }
+        else {
+            this.triplet = new Triplet(t);
+        }
+
+        ModeDeplacement newMode = ModeDeplacement.modeFromSpeed(this.triplet.getV());
+
         // Gestion des entrées / sorties hyperdrive
         if (mode == ModeDeplacement.HYPERDRIVE && newMode != ModeDeplacement.HYPERDRIVE) {
             gestionnaireHyperdrive.stopHyperdrive();
@@ -40,28 +53,29 @@ public class GestionnaireDeplacement {
 
     private boolean canBeUsed(IPropulseur p) {
         return switch (mode) {
-                case PRECISION -> p instanceof MoteurAuxiliaire;
-                case CROISIERE -> p instanceof MoteurAuxiliaire || p instanceof MIE3;
+                case PRECISION  -> p instanceof MoteurAuxiliaire;
+                case CROISIERE  -> p instanceof MoteurAuxiliaire || p instanceof MIE3;
                 case HYPERDRIVE -> p instanceof SH9;
             };
-    } 
+    }
 
     public void updatePropulsors() {
-        Vecteur3D desiredAcceleration = Vecteur3D.substract(ship.getSpeedVector(),
-                                                            Vecteur3D.multiply(triplet.getC(), triplet.getV())
-                                            );
-        Vecteur3D desiredForce = Vecteur3D.multiply(desiredAcceleration, 1 / ship.WEIGHT);
-        for (IPropulseur p : propulsors) {
-            if (canBeUsed(p)) {
-                p.applyDesiredVector(desiredForce);
-                Vecteur3D appliedForce = p.getPropulsionVector();
-                desiredForce.translate(Vecteur3D.multiply(appliedForce, -1));
+        Vecteur3D direction = Vecteur3D.substract(this.triplet.getC(), ship.getCoordinates()).normalize();
 
-                ship.accelerate(Vecteur3D.multiply(appliedForce, ship.WEIGHT));
-            }
-            else {
-                p.applyDesiredVector(new Vecteur3D(0, 0, 0));
-            }
+        Vecteur3D desiredSpeed = Vecteur3D.multiply(direction, this.triplet.getV());
+        Vecteur3D desiredForce = Vecteur3D.multiply(desiredSpeed, ship.WEIGHT);
+
+        Vecteur3D totalAppliedForce = new Vecteur3D(0, 0, 0);
+        for (IPropulseur p : propulsors) {
+            if (!canBeUsed(p)) continue;
+
+            p.applyDesiredVector(desiredForce);
+            Vecteur3D currAppliedForce = p.getPropulsionVector();
+            totalAppliedForce.translate(currAppliedForce);
+
+            desiredForce.translate(Vecteur3D.multiply(currAppliedForce, -1));
         }
+
+        ship.setSpeed(Vecteur3D.multiply(totalAppliedForce, 1 / ship.WEIGHT));
     }
 }

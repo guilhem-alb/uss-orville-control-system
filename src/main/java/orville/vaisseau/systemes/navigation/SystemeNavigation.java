@@ -9,6 +9,7 @@ import orville.espace.ObjetAvecDistance;
 import orville.espace.ObjetSpatial;
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.Vaisseau;
+import orville.vaisseau.systemes.gestionnaires.GestionnaireCollision;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireDeplacement;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireDetection;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireEnergie;
@@ -22,22 +23,26 @@ public class SystemeNavigation {
     private final Vaisseau ship;
 
     private PlanificateurItineraire planifier;
-    private Triplet currSegment = null;
+    private Triplet currSegment;
     private Vecteur3D destination;
 
     private final GestionnaireCollision collisionHandler;
 
-    public SystemeNavigation(GestionnaireDetection detector,
-                             GestionnaireDeplacement shipMover,
-                             GestionnaireTir shooter,
-                             GestionnaireEnergie energySystem,
-                             Vaisseau ship
+    public SystemeNavigation(
+        GestionnaireDetection detector,
+        GestionnaireDeplacement shipMover,
+        GestionnaireTir shooter,
+        GestionnaireEnergie energySystem,
+        Vaisseau ship
     ) {
         this.detector = detector;
         this.shipMover = shipMover;
         this.energySystem = energySystem;
         this.ship = ship;
         this.collisionHandler = new GestionnaireCollision(shooter, shipMover);
+
+        this.destination = ship.getCoordinates();
+        this.currSegment = new Triplet(0, this.destination, 0);
     }
 
     private List<ObjetSpatial> filterDangerousObjects(List<ObjetAvecDistance> objects) {
@@ -63,19 +68,22 @@ public class SystemeNavigation {
     public void update() {
         List<ObjetSpatial> dangerousObjects = filterDangerousObjects(detector.detectObjects());
 
+        // if (!dangerousObjects.isEmpty()) {
+        //     collisionHandler.handleCollisions(dangerousObjects);
+        // }
+        //else {
+            
+            if (currSegment != null) {
+                // On vérifie si on a dépassé le cap actuel
+                if (Vecteur3D.substract(this.destination, ship.getCoordinates()).norm() <=
+                        Vecteur3D.substract(this.destination, currSegment.getC()).norm()) {
 
-        if (!dangerousObjects.isEmpty()) {
-           collisionHandler.handleCollisions(dangerousObjects);
-        }
-        else {
-            if (!(currSegment == null)) {
-                if (ship.getCoordinates().equals(currSegment.getC())) {
                     currSegment = planifier.getNextSegment();
                     shipMover.applyPlan(currSegment);
                 }
             }
             shipMover.updatePropulsors();
-        }
+        //}
 
         boolean previousEnergyMode = energySystem.criticalMode();
         energySystem.update();
@@ -84,12 +92,22 @@ public class SystemeNavigation {
         }
     }
 
-    /** Classe utilisée pour déléguer le calcul d'itinéraire */
+    /** 
+     * Classe utilisée pour déléguer le calcul d'itinéraire.
+     * Une instance est créée pour chaque nouvelle destination.
+     */
     private class PlanificateurItineraire {
         private static final double LOW_ENERGY_SPEED_RATIO = 0.8; // réduction de 20% en basse vitesse
-        private static final double SEG_TIME = 5; // durée de chaque segment
+        private static final double SEG_TIME = 3; // durée de chaque segment en secondes
+
+        // Cap de distances pour les différents modes
+        private static final double PRECISION_THRESH = (ModeDeplacement.PRECISION.getMaxSpeed() * SEG_TIME) * 3;
+        private static final double CRUISE_THRESH = ModeDeplacement.CROISIERE.getMaxSpeed() * SEG_TIME;
+
+        private static final double EPSILON = 1e-6; 
+
         private final List<Triplet> itinerary;
-        private ListIterator<Triplet> currentSegment;
+        private final ListIterator<Triplet> currentSegment;
 
         public PlanificateurItineraire(Vecteur3D destination, boolean lowEnergySpeeds) {
             this.itinerary = new ArrayList<>();
@@ -97,98 +115,91 @@ public class SystemeNavigation {
             this.currentSegment = itinerary.listIterator();
         }
 
-        private ModeDeplacement getNextMovementMode(boolean hasActivatedHyperdrive, ModeDeplacement currMode) {
+        /**
+         * Fonction Auxiliaire
+         * Encapsule la logique de choix du prochain mode de déplacement pour répondre au cahier des charges
+         * Choisit le mode en fonction de la distance à la cible (en partie)
+         * Garanti une seule entrée en hyperdrive et une fin en croisière
+         */
+        private ModeDeplacement getNextMovementMode(ModeDeplacement currMode, double distanceToTarget) {
             switch(currMode) {
-                case ModeDeplacement.PRECISION:
+                case ModeDeplacement.PRECISION -> {
+                    if (distanceToTarget <= PRECISION_THRESH) return ModeDeplacement.PRECISION;
                     return Math.random() > 0.5 ? ModeDeplacement.CROISIERE : ModeDeplacement.PRECISION;
-                case ModeDeplacement.CROISIERE:
-                    if (!hasActivatedHyperdrive) {
-                        double randomNum = Math.random();
-                        if (randomNum > 2.0 / 3.0)
-                            return ModeDeplacement.HYPERDRIVE;
-                        else if (randomNum > 1.0 / 3.0)
-                            return ModeDeplacement.CROISIERE;
-                        else
-                            return ModeDeplacement.PRECISION;
+                }
+
+                case ModeDeplacement.CROISIERE -> {
+                    if (distanceToTarget > CRUISE_THRESH) {
+                        return Math.random() > 0.5 ? ModeDeplacement.CROISIERE : ModeDeplacement.HYPERDRIVE;
                     }
-                    else
-                        return Math.random() > 0.5 ? ModeDeplacement.CROISIERE : ModeDeplacement.PRECISION;
+                    else if (distanceToTarget > PRECISION_THRESH)
+                        return ModeDeplacement.CROISIERE;
+                    return ModeDeplacement.PRECISION;
+                }
                 
-                case ModeDeplacement.HYPERDRIVE:
-                    return Math.random() > 0.5 ? ModeDeplacement.CROISIERE : ModeDeplacement.HYPERDRIVE;
-                default:
-                    throw new IllegalArgumentException();
+                case ModeDeplacement.HYPERDRIVE -> {
+                    return distanceToTarget > CRUISE_THRESH ? ModeDeplacement.HYPERDRIVE : ModeDeplacement.CROISIERE;
+                }
+
+                default -> throw new IllegalArgumentException();
+            }
+        }
+
+        /**
+         * Empeche les segments de depasser les caps de distance
+         */
+        private double clampSpeed(ModeDeplacement currMode, double distanceToTarget, double speed) {
+            switch(currMode) {
+                case ModeDeplacement.PRECISION -> {
+                    return Math.min((distanceToTarget + EPSILON) / SEG_TIME, speed);
+                }
+
+                case ModeDeplacement.CROISIERE -> {
+                    return Math.min((distanceToTarget - PRECISION_THRESH + EPSILON) / SEG_TIME, speed);
+                }
+                
+                case ModeDeplacement.HYPERDRIVE -> {
+                    return Math.min((distanceToTarget - CRUISE_THRESH + EPSILON) / SEG_TIME, speed);
+                }
+
+                default -> throw new IllegalArgumentException();
             }
         }
 
         private void computeItinerary(Vecteur3D destination, boolean lowEnergySpeeds) {
             Vecteur3D currentPos = Espace.getInstance().getShipCoordinates();
-
             Vecteur3D direction = Vecteur3D.substract(destination, currentPos);
+
+            double totalDistance = direction.norm(); // distance à parcourir sur l'axe traversé
+            double travelledDistance = 0;
+
             direction.normalize();
 
             ModeDeplacement mode = ModeDeplacement.PRECISION;
-            boolean hasActivatedHyperdrive = false; // évite de créer des séquences disjointes d'hyperdrive
 
-            while (!Vecteur3D.substract(currentPos, destination).isNullVector()) {
-                double speed = Math.random() * (mode.getMaxSpeed() - mode.getMinSpeed()) + mode.getMinSpeed();
-                if (lowEnergySpeeds)
-                    speed *= LOW_ENERGY_SPEED_RATIO; 
-                double traversed = speed * SEG_TIME;
-                currentPos.translate(Vecteur3D.multiply(direction, traversed));
+            while (travelledDistance + EPSILON < totalDistance) {
+                double speed = mode.getRandomSpeedInInterval();
+                if (lowEnergySpeeds) {
+                    speed *= LOW_ENERGY_SPEED_RATIO;
+                }
+
+                speed = clampSpeed(mode, totalDistance - travelledDistance, speed);
+                double segmentDistance = speed * SEG_TIME;
+
+
+                travelledDistance += segmentDistance;
+                currentPos.translate(Vecteur3D.multiply(direction, segmentDistance)); // simulation du déplacement
+                System.out.println(new Triplet(speed, new Vecteur3D(currentPos), SEG_TIME));
                 itinerary.add(new Triplet(speed, new Vecteur3D(currentPos), SEG_TIME));
 
-                mode = getNextMovementMode(hasActivatedHyperdrive, mode);
-                if (!hasActivatedHyperdrive && mode == ModeDeplacement.HYPERDRIVE)
-                    hasActivatedHyperdrive = true;
+                mode = getNextMovementMode(mode, totalDistance - travelledDistance);
             }
-        }   
+        }
 
         public Triplet getNextSegment() {
             if (currentSegment.hasNext())
                 return currentSegment.next();
             return null;
-        }
-    }
-
-    /** Classe utilisée pour déléguer la gestion des obstacles */
-    private class GestionnaireCollision {
-        private final GestionnaireTir shooter;
-        private final GestionnaireDeplacement mover;
-
-        private final static double DODGE_SPEED = 0.3; // vitesse max en moteur auxiliaire
-        private final static double DODGE_TIME = 5.0;
-        public GestionnaireCollision(GestionnaireTir shooter, GestionnaireDeplacement mover) {
-            this.shooter = shooter;
-            this.mover = mover;
-        }
-
-        private void destroy(ObjetSpatial o) {
-            shooter.destroyObject(o);
-        }
-
-        private void dodge(ObjetSpatial o) {
-            Vecteur3D shipPos = Espace.getInstance().getShipCoordinates();
-            Vecteur3D objectDirection = Vecteur3D.substract(o.getCoordinates(), shipPos);
-            Vecteur3D dodgeDirection = new Vecteur3D(0, 1, 0); // choisi arbitrairement
-
-            dodgeDirection = Vecteur3D.crossProduct(objectDirection, dodgeDirection);
-            dodgeDirection.normalize();
-
-            mover.applyPlan(new Triplet(DODGE_SPEED, dodgeDirection, DODGE_TIME));
-        }
-
-        public void handleCollisions(List<ObjetSpatial> dangerousObjects) {
-
-            // Stratégie simple détruire tous les objets sauf 1 et éviter le dérnier
-            for (ObjetSpatial o : dangerousObjects) {
-                if (o != dangerousObjects.getLast()) {
-                    destroy(o);
-                }
-                else {
-                    dodge(o);
-                }
-            }
         }
     }
 }

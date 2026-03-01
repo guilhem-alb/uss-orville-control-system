@@ -36,16 +36,18 @@ public abstract class Scanner extends Composant implements IConsommationEnergie 
 
     public ObjetAvecDistance detect() {
         List<ObjetAvecDistance> objects = Espace.getInstance().getSortedObjects();
-        for (ObjetAvecDistance o : objects) {
-            if (o.distance > range) {
-                return null; // Les objets restants sont en dehors du champ de vision
-            }
+        if (objects != null) {
+            for (ObjetAvecDistance o : objects) {
+                if (o.distance > range) {
+                    return null; // Les objets restants sont en dehors du champ de vision
+                }
 
-            if (isInLineOfSight(o.object)) { 
-                return o; // Les objets plus lointains sont cachés par celui là
+                if (isInLineOfSight(o.object)) { 
+                    return o; // Les objets plus lointains sont cachés par celui là
+                }
             }
         }
-
+        
         return null;
     }
 

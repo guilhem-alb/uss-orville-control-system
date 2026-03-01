@@ -5,7 +5,6 @@ import java.util.List;
 
 import orville.espace.Espace;
 import orville.espace.ObjetSpatial;
-import orville.espace.TypeObjetSpatial;
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.Vaisseau;
 import orville.vaisseau.composants.Position;
@@ -28,10 +27,6 @@ import orville.vaisseau.composants.energie.IConsommationEnergie;
 import orville.vaisseau.composants.energie.PanneauSolaire;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireHyperdrive;
 
-/**
- * Hello world!
- *
- */
 public class App 
 {
     private static final double SPAWN_RANGE= 10000;
@@ -110,31 +105,47 @@ public class App
         for (int i = 0; i < NUM_GENERATORS; i++) {
             generators.add(new Generateur(1000, 500));
         }
-        Vaisseau ship = new Vaisseau(new Vecteur3D(0, 0, 0),
-                                    propulsors,
-                                    shields,
-                                    weapons,
-                                    scanners,
-                                    consumers,
-                                    pannels,
-                                    generators,
-                                    hyperdriveMotor,
-                                    hyperdriveHandler);
+        Vaisseau ship = new Vaisseau(
+            new Vecteur3D(0, 0, 0),
+            propulsors,
+            shields,
+            weapons,
+            scanners,
+            consumers,
+            pannels,
+            generators,
+            hyperdriveMotor,
+            hyperdriveHandler
+        );
 
         Espace space = Espace.getInstance();
         space.spawnObject(ship);
 
+        ship.getNavSystem().applyPlan(new Vecteur3D(0.0, 0.0, 1e9));
+
+        int steps = 0;
         // main Loop
-        while (true) { 
+        while (true) {
+            // Apparition d'objets aléatoires 
             if (Math.random() * 1000 > ALPHA_SPAWN_CHANCE) {
                 Vecteur3D spawnPoint = new Vecteur3D(ship.getCoordinates());
                 Vecteur3D offset = new Vecteur3D(Math.random() * SPAWN_RANGE, Math.random() * SPAWN_RANGE, Math.random() * SPAWN_RANGE);
                 spawnPoint.translate(offset);
 
-                space.spawnObject(new ObjetSpatial(spawnPoint, TypeObjetSpatial.ASTEROIDE));
+                space.spawnObject(new ObjetSpatial(spawnPoint, ObjetSpatial.Type.ASTEROIDE));
             }
+
+            // update
             ship.getNavSystem().update();
             space.simulate();
+
+            // feedback
+            if (steps == 10000) {
+                System.out.print("coords: ");
+                System.out.println(ship.getCoordinates());
+                steps = 0;
+            }
+            steps++;
         }
     }
 }

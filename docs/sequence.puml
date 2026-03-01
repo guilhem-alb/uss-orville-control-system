@@ -1,4 +1,4 @@
-@startuml
+@startuml sequenceUSS
 participant PanneauControle
 participant SystemeNavigation
 participant PlanificateurItineraire

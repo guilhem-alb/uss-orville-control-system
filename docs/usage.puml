@@ -1,4 +1,4 @@
-@startuml
+@startuml usageUSS
 left to right direction
 
 actor "Capitaine" as A

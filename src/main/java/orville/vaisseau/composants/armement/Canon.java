@@ -2,7 +2,6 @@ package orville.vaisseau.composants.armement;
 
 import orville.espace.Espace;
 import orville.espace.ObjetSpatial;
-import orville.espace.TypeObjetSpatial;
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.Position;
@@ -34,20 +33,21 @@ public class Canon extends Composant implements IConsommationEnergie {
         if (!canShoot())
             return;
 
-        nextConsumption += CONS_PER_SHOT;
+        this.nextConsumption += Canon.CONS_PER_SHOT;
         Vecteur3D position = Espace.getInstance().getShipCoordinates();
 
         Vecteur3D direction = Vecteur3D.substract(target, position);
-        direction.normalize();
-        direction.scale(PROJECTILE_SPEED); // Devient le vecteur de vitesse
+        direction.normalize().scale(Canon.PROJECTILE_SPEED); // Devient le vecteur de vitesse
 
-        ObjetSpatial projectile = new ObjetSpatial(position,
-                                                    TypeObjetSpatial.PROJECTILE,
-                                                    direction);
+        ObjetSpatial projectile = new ObjetSpatial(
+            position,
+            ObjetSpatial.Type.PROJECTILE,
+            direction
+        );
 
         Espace.getInstance().spawnObject(projectile);
 
-        this.timeToNextShot = WINDUP_SPEED;
+        this.timeToNextShot = Canon.WINDUP_SPEED;
     }
 
     @Override
@@ -62,8 +62,8 @@ public class Canon extends Composant implements IConsommationEnergie {
     @Override
     public double consume() {
         if (isActive()) {
-            double curr_cons = nextConsumption;
-            nextConsumption = 0;
+            double curr_cons = this.nextConsumption;
+            this.nextConsumption = 0;
             return curr_cons;
         }
         return 0;

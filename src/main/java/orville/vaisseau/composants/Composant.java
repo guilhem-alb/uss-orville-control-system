@@ -2,7 +2,7 @@ package orville.vaisseau.composants;
 
 public abstract class Composant {
     private enum State {ON, OFF, DOWN};
-    private State state = State.OFF;
+    private State state = State.ON;
 
     private final Capteur sensor = new Capteur();
     private final ModuleReparation repairer = new ModuleReparation();

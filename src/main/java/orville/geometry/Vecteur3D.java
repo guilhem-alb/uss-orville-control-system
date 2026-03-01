@@ -2,6 +2,7 @@ package orville.geometry;
 
 public class Vecteur3D {
     private static final double EPSILON = 1;
+
     private double x;
     private double y;
     private double z;
@@ -65,33 +66,40 @@ public class Vecteur3D {
         return Math.sqrt(Vecteur3D.dotProduct(this, this));
     }
 
-    public void normalize() {
+    public Vecteur3D normalize() {
         double norm = this.norm();
         if (norm != 0) { // évite les divisions par 0
             this.x /= norm;
             this.y /= norm;
             this.z /= norm;
         }
+
+        return this;
     }
 
-    public void scale(double s) {
+    public Vecteur3D scale(double s) {
         this.x = x * s;
         this.y = y * s;
         this.z = z * s;
+
+        return this;
     }
 
     /** Translation linéaire */
-    public void translate(double x, double y, double z) {
+    public Vecteur3D translate(double x, double y, double z) {
         this.x += x;
         this.y += y;
         this.z += z;
+
+        return this;
     }
 
     /** Translation par un autre vecteur */
-    public void translate(Vecteur3D translationVector) {
-        this.translate(translationVector.x,
-                       translationVector.y,
-                       translationVector.z
+    public Vecteur3D translate(Vecteur3D translationVector) {
+        return this.translate(
+            translationVector.x,
+            translationVector.y,
+            translationVector.z
         );
     }
 
@@ -99,7 +107,7 @@ public class Vecteur3D {
      * Convertit automatique l'angle.
      * Ne modifie pas l'angle passé en argument.
      */
-    public void rotateY(Angle yaw) {
+    public Vecteur3D rotateY(Angle yaw) {
         Angle yawCopy = new Angle(yaw);
         yawCopy.convertTo(AngleUnit.RADIAN);
         double yawVal = yawCopy.getValue();
@@ -112,13 +120,15 @@ public class Vecteur3D {
 
         this.x = newX;
         this.z = newZ;
+
+        return this;
     }
 
     /** Rotation autour de l'axe z
      * Convertit automatique l'angle.
      * Ne modifie pas l'angle passé en argument.
      */
-    public void rotateZ(Angle pitch) {
+    public Vecteur3D rotateZ(Angle pitch) {
         Angle pitchCopy = new Angle(pitch);
         pitchCopy.convertTo(AngleUnit.RADIAN);
         double pitchVal = pitchCopy.getValue();
@@ -131,18 +141,34 @@ public class Vecteur3D {
 
         this.x = newX;
         this.y = newY;
+
+        return this;
     }
 
     /** Rotation selon les angles yaw et pitch.
      * Convertit automatique les angles.
      * Ne modifie pas les angles passés en argument.
      */
-    public void rotate(Angle yaw, Angle pitch) {
-        this.rotateY(yaw);
-        this.rotateZ(pitch);
+    public Vecteur3D rotate(Angle yaw, Angle pitch) {
+        return this.rotateY(yaw).rotateZ(pitch);
     }
 
     public boolean isNullVector() {
-        return x < EPSILON && y < EPSILON && z < EPSILON;
+        return this.norm() < Vecteur3D.EPSILON;
+    }
+
+    public boolean equals(Vecteur3D v) {
+        return Math.abs(this.norm() - v.norm()) < Vecteur3D.EPSILON;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Vecteur3D{");
+        sb.append("x=").append(x);
+        sb.append(", y=").append(y);
+        sb.append(", z=").append(z);
+        sb.append('}');
+        return sb.toString();
     }
 }

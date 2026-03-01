@@ -1,9 +1,13 @@
 package orville.vaisseau.systemes.navigation;
 
+    /**
+     * Représente les différents mode de déplacements possibles du vaisseau
+     * en fonction des intervalles de vitesse associés
+     */
     public enum ModeDeplacement {
         PRECISION(0, 0.3), // ]0, 0.3]
-        CROISIERE(0.3, 10000), // ]0.3, 10^5]
-        HYPERDRIVE(10000, Double.MAX_VALUE); // ]10^5, 10^8]
+        CROISIERE(0.3, 1e5), // ]0.3, 10^5]
+        HYPERDRIVE(1e5, 1e8); // ]10^5, 10^8]
 
         private final double minSpeed;
         private final double maxSpeed;
@@ -23,6 +27,10 @@ package orville.vaisseau.systemes.navigation;
 
         public double getMaxSpeed() {
             return this.maxSpeed;
+        }
+
+        public double getRandomSpeedInInterval() {
+            return Math.random() * (this.getMaxSpeed() - this.getMinSpeed()) + this.getMinSpeed();
         }
 
         public static ModeDeplacement modeFromSpeed(double speed) {

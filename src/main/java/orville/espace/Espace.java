@@ -13,12 +13,12 @@ import orville.vaisseau.Vaisseau;
  * Elle contient tous les objets spatiaux et peux être appelé de n'importe où.
  */
 public class Espace {
-    private static final double COLL_RADIUS = 1000;
+    private static final double COLL_RADIUS = 1000; // Définit les distances de collisions entre objets
 
     private static Espace instance;
     
     private final List<ObjetSpatial> objects; // Emplacement mémoire des objets spatiaux (Vaisseau compris)
-    private Vaisseau ship;
+    private Vaisseau ship = null;
     private List<ObjetAvecDistance> sortedObjects; // objets triés par distance au vaisseau
 
     private Espace() {
@@ -70,15 +70,19 @@ public class Espace {
     }
 
     public List<ObjetAvecDistance> getSortedObjects() {
-        return Collections.unmodifiableList(this.sortedObjects);
-    }
-
-    public void spawnObject(Vaisseau ship) {
-        this.ship = ship;
-        this.objects.add(ship);
+        if (this.sortedObjects != null)
+            return Collections.unmodifiableList(this.sortedObjects);
+        return null;
     }
 
     public void spawnObject(ObjetSpatial object) {
+        if (object instanceof Vaisseau vaisseau) {
+            if (ship != null) { // Il ne peut y avoir qu'un vaisseau
+                System.err.println("Une instance de Vaisseau existe déjà dans Espace");
+                return;
+            }
+            this.ship = vaisseau;
+        }
         this.objects.add(object);
     }
 }
