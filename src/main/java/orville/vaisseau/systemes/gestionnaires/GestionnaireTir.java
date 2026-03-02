@@ -42,7 +42,7 @@ public class GestionnaireTir {
                 }
 
                 weapon.shootAt(objCoords);
-
+                System.out.println("tir");
                 return true;
             }
         }

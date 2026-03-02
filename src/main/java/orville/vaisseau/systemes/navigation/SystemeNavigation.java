@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.ListIterator;
 
 import orville.espace.Espace;
-import orville.espace.ObjetAvecDistance;
 import orville.espace.ObjetSpatial;
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.Vaisseau;
@@ -16,7 +15,6 @@ import orville.vaisseau.systemes.gestionnaires.GestionnaireEnergie;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireTir;
 
 public class SystemeNavigation {
-    private final static double CRITICAL_DISTANCE_THRESHOLD = 10000;
     private final GestionnaireDetection detector;
     private final GestionnaireDeplacement shipMover;
     private final GestionnaireEnergie energySystem;
@@ -27,6 +25,7 @@ public class SystemeNavigation {
     private Vecteur3D destination;
 
     private final GestionnaireCollision collisionHandler;
+    private boolean evasionManeuvres = false;
 
     public SystemeNavigation(
         GestionnaireDetection detector,
@@ -45,17 +44,6 @@ public class SystemeNavigation {
         this.currSegment = new Triplet(0, this.destination, 0);
     }
 
-    private List<ObjetSpatial> filterDangerousObjects(List<ObjetAvecDistance> objects) {
-        List<ObjetSpatial> dangerousObjects = new ArrayList<>();
-        for (ObjetAvecDistance o : objects) {
-            if (o.distance < CRITICAL_DISTANCE_THRESHOLD) {
-                dangerousObjects.add(o.object);
-            }
-        }
-
-        return dangerousObjects;
-    }
-
     private void setItinerary(boolean lowEnergySpeeds) {
         this.planifier = new PlanificateurItineraire(this.destination, lowEnergySpeeds);
     }
@@ -66,24 +54,26 @@ public class SystemeNavigation {
     }
 
     public void update() {
-        List<ObjetSpatial> dangerousObjects = filterDangerousObjects(detector.detectObjects());
-
-        // if (!dangerousObjects.isEmpty()) {
-        //     collisionHandler.handleCollisions(dangerousObjects);
-        // }
-        //else {
-            
-            if (currSegment != null) {
-                // On vérifie si on a dépassé le cap actuel
-                if (Vecteur3D.substract(this.destination, ship.getCoordinates()).norm() <=
-                        Vecteur3D.substract(this.destination, currSegment.getC()).norm()) {
-
-                    currSegment = planifier.getNextSegment();
-                    shipMover.applyPlan(currSegment);
-                }
+        List<ObjetSpatial> dangerousObjects = detector.detectDangerousObjects();
+        if (!dangerousObjects.isEmpty()) {
+            collisionHandler.handleCollisions(dangerousObjects);
+            if (!this.evasionManeuvres) this.evasionManeuvres = true;
+        }
+        else {
+            if (this.evasionManeuvres) { // Maneuvre d'évitement finie, on reprend le cap normal
+                this.evasionManeuvres = false;
             }
-            shipMover.updatePropulsors();
-        //}
+            // On vérifie si on a dépassé le cap actuel
+            if (
+                Vecteur3D.substract(this.destination, ship.getCoordinates()).norm() <=
+                Vecteur3D.substract(this.destination, currSegment.getC()).norm()
+            ) {
+                currSegment = planifier.getNextSegment();
+            }
+            shipMover.applyPlan(currSegment);
+        }
+        
+        shipMover.updatePropulsors();
 
         boolean previousEnergyMode = energySystem.criticalMode();
         energySystem.update();

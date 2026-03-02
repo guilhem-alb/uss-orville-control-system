@@ -49,6 +49,4 @@ public class ObjetSpatial {
     public void move() {
         this.coordinates.translate(speedVector);
     }
-
-
 }

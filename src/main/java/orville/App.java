@@ -2,6 +2,9 @@ package orville;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import orville.espace.Espace;
 import orville.espace.ObjetSpatial;
@@ -13,10 +16,6 @@ import orville.vaisseau.composants.defense.B10;
 import orville.vaisseau.composants.defense.B24;
 import orville.vaisseau.composants.defense.Bouclier;
 import orville.vaisseau.composants.deplacement.IPropulseur;
-import orville.vaisseau.composants.deplacement.MA22;
-import orville.vaisseau.composants.deplacement.MA4;
-import orville.vaisseau.composants.deplacement.MA8;
-import orville.vaisseau.composants.deplacement.MIE3;
 import orville.vaisseau.composants.deplacement.Moteur;
 import orville.vaisseau.composants.deplacement.MoteurFactory;
 import orville.vaisseau.composants.deplacement.SH9;
@@ -34,18 +33,23 @@ public class App
     private static final double ALPHA_SPAWN_CHANCE = 900;
 
     // Composants du vaisseau
-    private static final int NUM_MA4 = 5;
-    private static final int NUM_MA8 = 10;
-    private static final int NUM_MA22 =5;
+    private static final int NUM_MA4  = 5;
+    private static final int NUM_MA8  = 10;
+    private static final int NUM_MA22 = 5;
 
     private static final int NUM_S00 = 1000;
     private static final int NUM_S42 = 5;
 
     private static final int NUM_FRONT_CANON = 18;
-    private static final int NUM_BACK_CANON= 12;
+    private static final int NUM_BACK_CANON  = 12;
 
-    private static final int NUM_PANNELS = 100;
+    private static final int NUM_PANNELS    = 100;
     private static final int NUM_GENERATORS = 100;
+
+    // temps entre mises à jours de la simulation
+    private static final long SPAWN_TICK_TIME    = 200; // ms
+    private static final long MOVEMENT_TICK_TIME = 1; // s
+
     public static void main( String[] args )
     {
         PanneauDeControle panel = PanneauDeControle.getInstance();
@@ -127,29 +131,25 @@ public class App
 
         ship.getNavSystem().applyPlan(new Vecteur3D(0.0, 0.0, 1e9));
 
-        int steps = 0;
-        // main Loop
-        while (true) {
-            // Apparition d'objets aléatoires 
-            if (Math.random() * 1000 > ALPHA_SPAWN_CHANCE) {
+        ScheduledExecutorService spawnScheduler = Executors.newSingleThreadScheduledExecutor();
+        ScheduledExecutorService movementScheduler = Executors.newSingleThreadScheduledExecutor();
+
+        // Apparition d'objets aléatoires 
+        spawnScheduler.scheduleAtFixedRate(() -> {
+            if (Math.random() * 1000 < ALPHA_SPAWN_CHANCE) {
                 Vecteur3D spawnPoint = new Vecteur3D(ship.getCoordinates());
                 Vecteur3D offset = new Vecteur3D(Math.random() * SPAWN_RANGE, Math.random() * SPAWN_RANGE, Math.random() * SPAWN_RANGE);
                 spawnPoint.translate(offset);
-
                 space.spawnObject(new ObjetSpatial(spawnPoint, ObjetSpatial.Type.ASTEROIDE));
             }
+        }, 0, SPAWN_TICK_TIME, TimeUnit.MILLISECONDS);
 
-            // update
+
+        // simulation du mouvement
+        movementScheduler.scheduleAtFixedRate(() -> {
             ship.getNavSystem().update();
             space.simulate();
-
-            // feedback
-            if (steps == 10000) {
-                System.out.print("coords: ");
-                System.out.println(ship.getCoordinates());
-                steps = 0;
-            }
-            steps++;
-        }
+            System.out.println(ship.getCoordinates());
+        }, 0, MOVEMENT_TICK_TIME, TimeUnit.SECONDS);
     }
 }

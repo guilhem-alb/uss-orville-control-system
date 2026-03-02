@@ -6,10 +6,11 @@ import java.util.List;
 import java.util.Set;
 
 import orville.espace.ObjetAvecDistance;
-import orville.vaisseau.composants.detection.S00;
+import orville.espace.ObjetSpatial;
 import orville.vaisseau.composants.detection.Scanner;
 
 public class GestionnaireDetection {
+    private final static double CRITICAL_DISTANCE_THRESHOLD = 10000;
     private final List<Scanner> scanners;
 
     public GestionnaireDetection(List<Scanner> scanners) {
@@ -25,15 +26,19 @@ public class GestionnaireDetection {
         }
         return new ArrayList<>(detectedObjects);
     }
-    public boolean objetDangereuxProche() {
-        for (Scanner s : scanners) {   
-            if (s instanceof S00) {  
-                ObjetAvecDistance obj = s.detect();
-                if (obj != null) {
-                    return true;
-                }
+
+    public List<ObjetSpatial> detectDangerousObjects() {
+        List<ObjetSpatial> dangerousObjects = new ArrayList<>();
+        List<ObjetAvecDistance> objects =  this.detectObjects();
+
+        for (ObjetAvecDistance o : objects) {
+            if(o.object.getType() == ObjetSpatial.Type.VAISSEAU || o.object.getType() == ObjetSpatial.Type.PROJECTILE)
+                continue; // on ne s'intéresse pas aux objets créés ou appartenant au vaisseau
+            if (o.distance < CRITICAL_DISTANCE_THRESHOLD) {
+                dangerousObjects.add(o.object);
             }
         }
-        return false;
+
+        return dangerousObjects;
     }
 }
