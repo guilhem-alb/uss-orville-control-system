@@ -10,7 +10,6 @@ public class Triplet {
     public Triplet(double v, Vecteur3D c, double t) {
         this.speed = v;
         this.direction = new Vecteur3D(c);
-        // this.direction.normalize();
         this.time = t;
     }
 

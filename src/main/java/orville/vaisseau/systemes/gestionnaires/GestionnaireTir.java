@@ -5,6 +5,7 @@ import java.util.List;
 import orville.espace.Espace;
 import orville.espace.ObjetSpatial;
 import orville.geometry.Vecteur3D;
+import orville.interfaceutilisateur.InterfaceUtilisateur;
 import orville.vaisseau.composants.Position;
 import orville.vaisseau.composants.armement.Canon;
 import orville.vaisseau.composants.defense.Bouclier;
@@ -33,7 +34,7 @@ public class GestionnaireTir {
         Position objectPos = Vecteur3D.dotProduct(objDir, orientation) > 0 ? Position.AVANT : Position.ARRIERE;
 
         for (Canon weapon : weapons) {
-            if (weapon.canShoot() && weapon.getPosition() == objectPos) {
+            if (weapon.isActive() && weapon.getPosition() == objectPos) {
                 // Désactivation des boucliers pour laisser passer le tir
                 for (Bouclier s : shields) {
                     if (s.getPosition() == objectPos && s.isActive()) {
@@ -42,7 +43,7 @@ public class GestionnaireTir {
                 }
 
                 weapon.shootAt(objCoords);
-                System.out.println("tir");
+                InterfaceUtilisateur.getInstance().getGUI().log("Tir sur l'objet en: " + objCoords);
                 return true;
             }
         }

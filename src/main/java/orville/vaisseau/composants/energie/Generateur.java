@@ -1,6 +1,7 @@
 package orville.vaisseau.composants.energie;
 
 import orville.vaisseau.composants.Composant;
+import orville.vaisseau.composants.ComposantVisiteur;
 
 public class Generateur extends Composant {
     private final double capacite;
@@ -37,5 +38,10 @@ public class Generateur extends Composant {
                 return (prevCharge - chargeLevel);
             }
             return 0;
+        }
+
+        @Override
+        public void accept(ComposantVisiteur visitor) {
+            visitor.visite(this);
         }
 }

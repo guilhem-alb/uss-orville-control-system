@@ -5,5 +5,7 @@ package orville.vaisseau.composants;
  */
 public enum Position {
     AVANT,
-    ARRIERE
+    ARRIERE,
+    DROITE,
+    GAUCHE
 }

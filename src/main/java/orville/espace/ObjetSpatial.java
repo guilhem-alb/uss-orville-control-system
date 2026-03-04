@@ -1,11 +1,14 @@
 package orville.espace;
 
+import java.util.Objects;
+
 import orville.geometry.Vecteur3D;
 
 public class ObjetSpatial {
     private final Vecteur3D coordinates;
     private  Vecteur3D speedVector;
     private final Type type;
+
 
     public enum Type {
         ASTEROIDE,
@@ -48,5 +51,31 @@ public class ObjetSpatial {
 
     public void move() {
         this.coordinates.translate(speedVector);
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 5;
+        hash = 79 * hash + Objects.hashCode(this.coordinates);
+        hash = 79 * hash + Objects.hashCode(this.type);
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final ObjetSpatial other = (ObjetSpatial) obj;
+        if (!Objects.equals(this.coordinates, other.coordinates)) {
+            return false;
+        }
+        return this.type == other.type;
     }
 }

@@ -7,16 +7,21 @@ import java.util.ListIterator;
 import orville.espace.Espace;
 import orville.espace.ObjetSpatial;
 import orville.geometry.Vecteur3D;
+import orville.interfaceutilisateur.InterfaceUtilisateur;
+import orville.util.Subscriber;
 import orville.vaisseau.Vaisseau;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireCollision;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireDeplacement;
-import orville.vaisseau.systemes.gestionnaires.GestionnaireDetection;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireEnergie;
 import orville.vaisseau.systemes.gestionnaires.GestionnaireTir;
 
-public class SystemeNavigation {
-    private final GestionnaireDetection detector;
+public class SystemeNavigation implements Subscriber<List<ObjetSpatial>> {
+    // distance au point d'arrivée prévu acceptable
+    // utilisé pour limiter l'accumulation d'imprécisions numériques
+    private final static double CAP_DEVIATION_TOLERANCE = 100; 
+
     private final GestionnaireDeplacement shipMover;
+
     private final GestionnaireEnergie energySystem;
     private final Vaisseau ship;
 
@@ -27,14 +32,14 @@ public class SystemeNavigation {
     private final GestionnaireCollision collisionHandler;
     private boolean evasionManeuvres = false;
 
+    private List<ObjetSpatial> dangerousObjects = new ArrayList<>(); // mise à jour par le Publisher
+
     public SystemeNavigation(
-        GestionnaireDetection detector,
         GestionnaireDeplacement shipMover,
         GestionnaireTir shooter,
         GestionnaireEnergie energySystem,
         Vaisseau ship
     ) {
-        this.detector = detector;
         this.shipMover = shipMover;
         this.energySystem = energySystem;
         this.ship = ship;
@@ -42,33 +47,54 @@ public class SystemeNavigation {
 
         this.destination = ship.getCoordinates();
         this.currSegment = new Triplet(0, this.destination, 0);
+
+        InterfaceUtilisateur.getInstance().getGUI().updateNavigationModeDisplay(ModeDeplacement.PRECISION);
     }
 
-    private void setItinerary(boolean lowEnergySpeeds) {
-        this.planifier = new PlanificateurItineraire(this.destination, lowEnergySpeeds);
+    private void setItinerary(ModeDeplacement startingMode) {
+        this.planifier = new PlanificateurItineraire(this.destination, energySystem.criticalMode(), startingMode);
     }
 
     public void applyPlan(Vecteur3D destination) {
         this.destination = destination;
-        setItinerary(false);
+        setItinerary(ModeDeplacement.PRECISION); // Toujours commencer par précision pour un nouveau trajet
     }
 
-    public void update() {
-        List<ObjetSpatial> dangerousObjects = detector.detectDangerousObjects();
+    public void stopPlan() {
+        this.applyPlan(ship.getCoordinates());
+    }
+
+    public void updateNavigation() {
+
         if (!dangerousObjects.isEmpty()) {
             collisionHandler.handleCollisions(dangerousObjects);
             if (!this.evasionManeuvres) this.evasionManeuvres = true;
         }
         else {
             if (this.evasionManeuvres) { // Maneuvre d'évitement finie, on reprend le cap normal
+                InterfaceUtilisateur.getInstance().getGUI().log("Fin de la maneuvre d'evittement");
                 this.evasionManeuvres = false;
+                setItinerary(ModeDeplacement.modeFromSpeed(currSegment.getV()));
             }
-            // On vérifie si on a dépassé le cap actuel
-            if (
-                Vecteur3D.substract(this.destination, ship.getCoordinates()).norm() <=
-                Vecteur3D.substract(this.destination, currSegment.getC()).norm()
-            ) {
-                currSegment = planifier.getNextSegment();
+            if (this.currSegment != null) {
+                // On vérifie si on a dépassé le cap actuel
+                if (
+                    Vecteur3D.substract(this.destination, ship.getCoordinates()).norm() <=
+                    Vecteur3D.substract(this.destination, currSegment.getC()).norm()
+                ) {
+                    if (Vecteur3D.substract(ship.getCoordinates(), currSegment.getC()).norm() > CAP_DEVIATION_TOLERANCE) {
+                        setItinerary(ModeDeplacement.modeFromSpeed(currSegment.getV())); // recalcul de l'itinéraire pour ajuster
+                    }
+                    Triplet newSeg = planifier.getNextSegment();
+
+                    // maj affichage
+                    if (!ModeDeplacement.modeFromSpeed(newSeg.getV()).equals(ModeDeplacement.modeFromSpeed(currSegment.getV()))) {
+                        InterfaceUtilisateur.getInstance().getGUI().updateNavigationModeDisplay(ModeDeplacement.modeFromSpeed(newSeg.getV()));
+                    }
+                    currSegment = newSeg;
+                    
+                    InterfaceUtilisateur.getInstance().getGUI().log("Nouveau Triplet: " + currSegment);
+                }
             }
             shipMover.applyPlan(currSegment);
         }
@@ -78,8 +104,19 @@ public class SystemeNavigation {
         boolean previousEnergyMode = energySystem.criticalMode();
         energySystem.update();
         if (energySystem.criticalMode() != previousEnergyMode) {
-            this.setItinerary(previousEnergyMode);
+            this.setItinerary(ModeDeplacement.modeFromSpeed(currSegment.getV()));
         }
+    }
+
+    /**
+     * Interface Subscriber
+     */
+    @Override
+    public void update(List<ObjetSpatial> notification) {
+        if (this.dangerousObjects.size() < notification.size())
+            InterfaceUtilisateur.getInstance().getGUI().log("Nouvel objet dangereux detecté, nombre total: " + notification.size());
+
+        this.dangerousObjects = notification;
     }
 
     /** 
@@ -92,14 +129,16 @@ public class SystemeNavigation {
 
         // Cap de distances pour les différents modes
         private static final double PRECISION_THRESH = (ModeDeplacement.PRECISION.getMaxSpeed() * SEG_TIME) * 3;
-        private static final double CRUISE_THRESH = ModeDeplacement.CROISIERE.getMaxSpeed() * SEG_TIME;
+        private static final double CRUISE_THRESH = ModeDeplacement.CROISIERE.getMaxSpeed() * SEG_TIME * 3;
 
         private static final double EPSILON = 1e-6; 
 
         private final List<Triplet> itinerary;
         private final ListIterator<Triplet> currentSegment;
+        private final ModeDeplacement startingMode;
 
-        public PlanificateurItineraire(Vecteur3D destination, boolean lowEnergySpeeds) {
+        public PlanificateurItineraire(Vecteur3D destination, boolean lowEnergySpeeds, ModeDeplacement startingMode) {
+            this.startingMode = startingMode;
             this.itinerary = new ArrayList<>();
             computeItinerary(destination, lowEnergySpeeds);
             this.currentSegment = itinerary.listIterator();
@@ -157,6 +196,7 @@ public class SystemeNavigation {
         }
 
         private void computeItinerary(Vecteur3D destination, boolean lowEnergySpeeds) {
+            InterfaceUtilisateur.getInstance().getGUI().log("Calcul de l'itineraire...");
             Vecteur3D currentPos = Espace.getInstance().getShipCoordinates();
             Vecteur3D direction = Vecteur3D.substract(destination, currentPos);
 
@@ -165,7 +205,7 @@ public class SystemeNavigation {
 
             direction.normalize();
 
-            ModeDeplacement mode = ModeDeplacement.PRECISION;
+            ModeDeplacement mode = this.startingMode;
 
             while (travelledDistance + EPSILON < totalDistance) {
                 double speed = mode.getRandomSpeedInInterval();
@@ -179,7 +219,7 @@ public class SystemeNavigation {
 
                 travelledDistance += segmentDistance;
                 currentPos.translate(Vecteur3D.multiply(direction, segmentDistance)); // simulation du déplacement
-                System.out.println(new Triplet(speed, new Vecteur3D(currentPos), SEG_TIME));
+
                 itinerary.add(new Triplet(speed, new Vecteur3D(currentPos), SEG_TIME));
 
                 mode = getNextMovementMode(mode, totalDistance - travelledDistance);

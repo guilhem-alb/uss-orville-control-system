@@ -1,7 +1,7 @@
 package orville.vaisseau.composants;
 
 public abstract class Composant {
-    private enum State {ON, OFF, DOWN};
+    public enum State {ON, OFF, DOWN};
     private State state = State.ON;
 
     private final Capteur sensor = new Capteur();
@@ -20,11 +20,18 @@ public abstract class Composant {
         return sensor.readState() == State.ON;
     }
 
+    public State getState() {
+        return sensor.readState();
+    }
+
     private void maintenance() {
         if (sensor.readState() == State.DOWN) {
             repairer.repare();
         }
     }
+
+    // Override dans les classes enfant
+    public abstract void accept(ComposantVisiteur visitor);
 
     // Toutes les logiques de mises à jour automatiques de l'état doivent être implémentées ici
     public void update() {
@@ -47,7 +54,7 @@ public abstract class Composant {
             }
             else {
                 repairsAdvancement = 0;
-                state = State.OFF;
+                state = State.ON;
             }
         }
     }

@@ -5,8 +5,8 @@ package orville.vaisseau.systemes.navigation;
      * en fonction des intervalles de vitesse associés
      */
     public enum ModeDeplacement {
-        PRECISION(0, 0.3), // ]0, 0.3]
-        CROISIERE(0.3, 1e5), // ]0.3, 10^5]
+        PRECISION(0,    0.3), // ]0, 0.3]
+        CROISIERE(0.3,  1e5), // ]0.3, 10^5]
         HYPERDRIVE(1e5, 1e8); // ]10^5, 10^8]
 
         private final double minSpeed;
@@ -17,7 +17,7 @@ package orville.vaisseau.systemes.navigation;
             this.maxSpeed = maxSpeed;
         }
 
-        private boolean contains(double speed) {
+        public boolean contains(double speed) {
             return speed >= minSpeed && speed < maxSpeed;
         }
 

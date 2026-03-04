@@ -5,6 +5,7 @@
     import orville.espace.Espace;
     import orville.espace.ObjetSpatial;
     import orville.geometry.Vecteur3D;
+    import orville.interfaceutilisateur.InterfaceUtilisateur;
     import orville.vaisseau.systemes.navigation.ModeDeplacement;
     import orville.vaisseau.systemes.navigation.Triplet;
     
@@ -13,7 +14,7 @@
         private final GestionnaireTir shooter;
         private final GestionnaireDeplacement mover;
 
-        private final static double DODGE_SPEED = ModeDeplacement.CROISIERE.getMaxSpeed(); // vitesse max en moteur auxiliaire
+        private final static double DODGE_SPEED = ModeDeplacement.CROISIERE.getMaxSpeed()  / 10;
         private final static double DODGE_TIME = 1.0;
         
         public GestionnaireCollision(GestionnaireTir shooter, GestionnaireDeplacement mover) {
@@ -32,7 +33,10 @@
 
             dodgeDirection = Vecteur3D.crossProduct(objectDirection, dodgeDirection).normalize();
             dodgeDirection.scale(DODGE_SPEED).scale(DODGE_TIME).translate(shipPos);
-            mover.applyPlan(new Triplet(DODGE_SPEED, dodgeDirection, DODGE_TIME));
+            Triplet t = new Triplet(DODGE_SPEED, dodgeDirection, DODGE_TIME);
+            mover.applyPlan(t);
+
+            InterfaceUtilisateur.getInstance().getGUI().log("Maneuvre d'evitement, triplet temporaire: " + t);
         }
 
         public void handleCollisions(List<ObjetSpatial> dangerousObjects) {

@@ -2,6 +2,7 @@ package orville.vaisseau.composants.deplacement;
 
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
+import orville.vaisseau.composants.ComposantVisiteur;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
 
 /**
@@ -10,13 +11,20 @@ import orville.vaisseau.composants.energie.IConsommationEnergie;
  * Consommation élevée.
  */
 public class SH9 extends Composant implements IConsommationEnergie, IPropulseur {
-    private static final double FORCE_FACTOR = 1e9;
+    // Forces (valeurs interpolées des intervalles hyperdrive et poids du vaisseau pour simplifier)
+    private static final double MAX_FORCE = 2e12;
+    private static final double MIN_FORCE = 5e8; 
     private static final double CONSUMPTION = 100;
 
-    private Vecteur3D directionVector;
+    private Vecteur3D forceVector;
 
     public SH9() {
-        this.directionVector = new Vecteur3D(1, 0, 0);
+        this.forceVector = new Vecteur3D(0, 0, 0);
+    }
+
+    private boolean canProduceForce(Vecteur3D v) {
+        double force = v.norm();
+        return force > MIN_FORCE && force < MAX_FORCE;
     }
 
     // interface ConsommationEnergie
@@ -31,13 +39,21 @@ public class SH9 extends Composant implements IConsommationEnergie, IPropulseur 
     @Override
     public void applyDesiredVector(Vecteur3D v) {
         if (isActive()) {
-            directionVector = new Vecteur3D(v);
-            directionVector.normalize();
+            assert (canProduceForce(v));
+            this.forceVector = new Vecteur3D(v);
         }
     }
 
     @Override
     public Vecteur3D getPropulsionVector() {
-        return Vecteur3D.multiply(directionVector, SH9.FORCE_FACTOR);
+        if (isActive()) 
+            return new Vecteur3D(this.forceVector);
+        return new Vecteur3D(0, 0, 0);
+    }
+
+    @Override
+    public void accept(ComposantVisiteur visitor) {
+        visitor.visite(this);
     }
 }
+

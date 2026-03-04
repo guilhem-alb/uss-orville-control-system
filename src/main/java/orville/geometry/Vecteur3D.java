@@ -1,7 +1,7 @@
 package orville.geometry;
 
 public class Vecteur3D {
-    private static final double EPSILON = 1;
+    private static final double EPSILON = 0.001;
 
     private double x;
     private double y;
@@ -63,7 +63,10 @@ public class Vecteur3D {
     }
 
     public double norm() {
-        return Math.sqrt(Vecteur3D.dotProduct(this, this));
+        double dot = Vecteur3D.dotProduct(this, this);
+        if (dot > EPSILON) 
+            return Math.sqrt(dot);
+        return 1;
     }
 
     public Vecteur3D normalize() {
@@ -164,7 +167,7 @@ public class Vecteur3D {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Vecteur3D{");
+        sb.append("{");
         sb.append("x=").append(x);
         sb.append(", y=").append(y);
         sb.append(", z=").append(z);

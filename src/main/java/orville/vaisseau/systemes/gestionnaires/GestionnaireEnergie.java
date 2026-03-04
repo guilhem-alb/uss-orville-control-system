@@ -2,6 +2,7 @@ package orville.vaisseau.systemes.gestionnaires;
 
 import java.util.List;
 
+import orville.interfaceutilisateur.InterfaceUtilisateur;
 import orville.vaisseau.composants.energie.Generateur;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
 import orville.vaisseau.composants.energie.PanneauSolaire;
@@ -43,6 +44,13 @@ public class GestionnaireEnergie {
         for (PanneauSolaire p : solarPannels)
             p.toggle();
         this.criticalMode = !criticalMode;
+
+        if (this.criticalMode == true) {
+            InterfaceUtilisateur.getInstance().getGUI().log("passage en mode d'energie critique");
+        }
+        else {
+            InterfaceUtilisateur.getInstance().getGUI().log("repassage en mode d'energie normal");
+        }
     }
 
     public boolean criticalMode() {
@@ -55,7 +63,8 @@ public class GestionnaireEnergie {
 
         double energyDiff = 0;
         for (PanneauSolaire p : solarPannels) {
-            energyDiff += p.generate();
+            if (p.isActive())
+                energyDiff += p.generate();
         }
         for (IConsommationEnergie c : consumers) {
             energyDiff -= c.consume();
@@ -72,5 +81,7 @@ public class GestionnaireEnergie {
         }
 
         this.energyLevel = newEnergyLevel;
+
+        InterfaceUtilisateur.getInstance().getGUI().updateEnergyLevelDisplay(energyLevel);
     }
 }
