@@ -21,13 +21,18 @@ public abstract class Moteur extends Composant implements IConsommationReglable,
     protected void setPower(double power) {
         power = Math.max(Math.min(power, maxPower), 0);
         this.powerLevel = power;
+
+        if (this.powerLevel == 0 && this.isActive()) {
+            this.toggle();
+        }
     }
 
 
     @Override
     public void toggle() {
         super.toggle();
-        this.setPower(0);
+        if (!this.isActive())
+            this.setPower(0);
     }
     
     // Interface ConsommationReglable
@@ -51,11 +56,17 @@ public abstract class Moteur extends Composant implements IConsommationReglable,
     // Interface Propulseur
     @Override
     public void applyDesiredVector(Vecteur3D v) {
-        if (isActive()) {
-            this.setPower(v.norm() / forceRate);
-            this.directionVector = new Vecteur3D(v);
-            this.directionVector.normalize();
-        }
+        if (isActive()) this.toggle();
+        this.setPower(v.norm() / forceRate);
+        this.directionVector = new Vecteur3D(v);
+        this.directionVector.normalize();
+        
+    }
+
+    @Override
+    public void stop() {
+        if (this.isActive())
+            this.toggle();
     }
 
     @Override

@@ -10,7 +10,7 @@ public abstract class Bouclier extends Composant implements IConsommationReglabl
     protected final double consumptionRate;
 
     protected double maxPower = 100;
-    protected double powerLevel = 0;
+    protected double powerLevel = 70;
 
     private final Position position;
     

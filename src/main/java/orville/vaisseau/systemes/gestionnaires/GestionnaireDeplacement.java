@@ -67,7 +67,11 @@ public class GestionnaireDeplacement {
 
         Vecteur3D totalAppliedForce = new Vecteur3D(0, 0, 0);
         for (IPropulseur p : propulsors) {
-            if (!canBeUsed(p)) continue;
+            if (!canBeUsed(p)) {
+                p.stop();
+                continue;
+
+            }
 
             p.applyDesiredVector(desiredForce);
             Vecteur3D currAppliedForce = p.getPropulsionVector();

@@ -38,10 +38,15 @@ public class SH9 extends Composant implements IConsommationEnergie, IPropulseur 
     // interface Propulseur
     @Override
     public void applyDesiredVector(Vecteur3D v) {
-        if (isActive()) {
-            assert (canProduceForce(v));
-            this.forceVector = new Vecteur3D(v);
-        }
+        if (!isActive())    this.toggle();
+        assert (canProduceForce(v));
+        this.forceVector = new Vecteur3D(v);
+    }
+
+    @Override
+    public void stop() {
+        if (this.isActive())
+            this.toggle();
     }
 
     @Override

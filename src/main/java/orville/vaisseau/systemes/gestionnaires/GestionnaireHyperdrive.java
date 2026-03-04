@@ -2,6 +2,7 @@ package orville.vaisseau.systemes.gestionnaires;
 
 import java.util.List;
 
+import orville.interfaceutilisateur.InterfaceUtilisateur;
 import orville.vaisseau.composants.defense.Bouclier;
 import orville.vaisseau.composants.deplacement.IPropulseur;
 import orville.vaisseau.composants.deplacement.Moteur;
@@ -32,6 +33,7 @@ public class GestionnaireHyperdrive {
 
         for (Bouclier s : shields) {
             if (s.isActive())   s.toggle();
+            InterfaceUtilisateur.getInstance().getGUI().log("toggle");
         }
 
         hyperdriveMotor.toggle();

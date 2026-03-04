@@ -10,14 +10,12 @@ import orville.espace.Espace;
 import orville.espace.ObjetSpatial;
 import orville.geometry.Vecteur3D;
 import orville.interfaceutilisateur.InterfaceUtilisateur;
+import orville.vaisseau.PanneauDeControle;
 import orville.vaisseau.Vaisseau;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.Position;
 import orville.vaisseau.composants.armement.Canon;
-import orville.vaisseau.composants.defense.B10;
-import orville.vaisseau.composants.defense.B24;
-import orville.vaisseau.composants.deplacement.MoteurFactory;
-import orville.vaisseau.composants.deplacement.SH9;
+import orville.vaisseau.composants.deplacement.SystemePropulsion;
 import orville.vaisseau.composants.detection.S00;
 import orville.vaisseau.composants.detection.S42;
 import orville.vaisseau.composants.energie.Generateur;
@@ -25,8 +23,9 @@ import orville.vaisseau.composants.energie.PanneauSolaire;
 
 public class App 
 {
+    // Generation d'obstacles
     private static final double SPAWN_RANGE = 1000;
-    private static final double ALPHA_SPAWN_CHANCE = 950;
+    private static final double ALPHA_SPAWN_CHANCE = 500;
 
     // Composants du vaisseau
     private static final int NUM_MA4  = 5;
@@ -54,23 +53,9 @@ public class App
 
     private static Vaisseau createShip(Vecteur3D startPos) {
         List<Composant> components = new ArrayList<>();
-        components.add(new B10());
-        components.add(new B24());
+        SystemePropulsion.Builder propBuilder = new SystemePropulsion.Builder(components);
 
-        components.add(MoteurFactory.creerMoteur("MIE3"));
-        for (int i = 0; i < NUM_MA4; i++) {
-          components.add(MoteurFactory.creerMoteur("MA4"));
-        }
-
-        for (int i = 0; i < NUM_MA8; i++) {
-            components.add(MoteurFactory.creerMoteur("MA8"));
-        }
-
-        for (int i = 0; i < NUM_MA22; i++) {
-           components.add(MoteurFactory.creerMoteur("MA22"));
-        }
-
-        components.add(new SH9());
+        propBuilder.addHyperdrive().addMA22(NUM_MA22).addMA4(NUM_MA4).addMA8(NUM_MA8).addMIE3();
         
         for (int i = 0; i < NUM_FRONT_S00; i++) {
             components.add(new S00(new Vecteur3D(Math.random(), Math.random(), Math.random()), Position.AVANT));
@@ -103,7 +88,7 @@ public class App
             components.add(new Generateur(1000, 500));
         }
         
-        Vaisseau ship = new Vaisseau(startPos, components);
+        Vaisseau ship = new Vaisseau(startPos, components, propBuilder.build().getPropulseurs());
 
         Espace space = Espace.getInstance();
         space.spawnObject(ship);
@@ -111,12 +96,35 @@ public class App
         return ship;
     }
 
+    // Parse les commandes et execute l'action du panneau de controle correspondante
+    static private void execInput(String input, PanneauDeControle commands) {
+        String[] parts = input.split(input); // séparation des arguments
+
+        switch (parts[0]) {
+            case "goto":
+                if (parts.length < 4) {
+                    InterfaceUtilisateur.getInstance().getGUI().log("pas assez de coordonnees pour definir une destination");
+                }
+                int x = Integer.parseInt(parts[1]);
+                int y = Integer.parseInt(parts[2]);
+                int z = Integer.parseInt(parts[3]);
+
+                commands.goTo(new Vecteur3D(x, y, z));
+                break;
+            case "stop":
+                commands.stopFlight();
+            default:
+                InterfaceUtilisateur.getInstance().getGUI().log("Commande inconnue: '" + parts[0] + "'");
+        }
+    }
+
     public static void main( String[] args )
     {
         Vaisseau ship = createShip(new Vecteur3D(0.0, 0.0, 0.0));
+        PanneauDeControle commands = ship.getControls();
         Espace space = Espace.getInstance();
 
-        ship.getControls().goTo(new Vecteur3D(10000000, 0.0, 0.0));
+        commands.goTo(new Vecteur3D(1e11, -1e5, 1e7));
 
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
@@ -130,6 +138,10 @@ public class App
                 space.spawnObject(new ObjetSpatial(spawnPoint, ObjetSpatial.Type.ASTEROIDE));
             }
             if (tickCounter >= TICKS_PER_MOVEMENT_UPDATE) {
+                // List<String> inputs = InterfaceUtilisateur.getInstance().getInputs();
+                // for (String i : inputs) {
+                //     execInput(i, commands);
+                // }
                 ship.updateSystems();
                 space.simulate();
                 InterfaceUtilisateur.getInstance().getGUI().render();

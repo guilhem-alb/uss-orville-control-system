@@ -33,17 +33,6 @@ public class InterfaceUtilisateur {
         }
     }
 
-    public void stopReading() {
-        if (listening) {
-            try {
-                this.reader.stop();
-                this.inputThread.join();
-            }
-            catch (InterruptedException ie) {}
-            listening = false;
-        }
-    }
-
     public boolean isReading() {
         return this.listening;
     }

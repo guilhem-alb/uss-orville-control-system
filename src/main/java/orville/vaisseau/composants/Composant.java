@@ -8,10 +8,10 @@ public abstract class Composant {
     private final ModuleReparation repairer = new ModuleReparation();
 
     public void toggle(){
-        if (state== State.ON){
+        if (state == State.ON){
             state=State.OFF;
         }
-        else if(state==State.OFF){
+        else if(state == State.OFF){
             state=State.ON;
         }   
     }

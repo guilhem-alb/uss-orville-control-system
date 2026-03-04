@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 class LecteurEntree implements Runnable {
     private final Queue<String> inputs = new ConcurrentLinkedQueue<>();
 
-    private boolean running = false;
+    private volatile boolean running = false;
 
     @Override
     public void run() {
@@ -32,7 +32,7 @@ class LecteurEntree implements Runnable {
         this.running = false;
     }
 
-    public List<String> getInputs() {
+    public synchronized List<String> getInputs() {
         List<String> returnedInputs = new ArrayList<>(inputs);
         inputs.clear();
 

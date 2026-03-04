@@ -57,6 +57,7 @@ public class SystemeNavigation implements Subscriber<List<ObjetSpatial>> {
 
     public void applyPlan(Vecteur3D destination) {
         this.destination = destination;
+        InterfaceUtilisateur.getInstance().getGUI().log("Nouvelle destination: " + destination);
         setItinerary(ModeDeplacement.PRECISION); // Toujours commencer par précision pour un nouveau trajet
     }
 
@@ -75,6 +76,7 @@ public class SystemeNavigation implements Subscriber<List<ObjetSpatial>> {
                 InterfaceUtilisateur.getInstance().getGUI().log("Fin de la maneuvre d'evittement");
                 this.evasionManeuvres = false;
                 setItinerary(ModeDeplacement.modeFromSpeed(currSegment.getV()));
+                this.currSegment = planifier.getNextSegment();
             }
             if (this.currSegment != null) {
                 // On vérifie si on a dépassé le cap actuel
@@ -84,13 +86,10 @@ public class SystemeNavigation implements Subscriber<List<ObjetSpatial>> {
                 ) {
                     if (Vecteur3D.substract(ship.getCoordinates(), currSegment.getC()).norm() > CAP_DEVIATION_TOLERANCE) {
                         setItinerary(ModeDeplacement.modeFromSpeed(currSegment.getV())); // recalcul de l'itinéraire pour ajuster
+                        InterfaceUtilisateur.getInstance().getGUI().log("Deviation de la trajectoire prevue detectee");
                     }
                     Triplet newSeg = planifier.getNextSegment();
 
-                    // maj affichage
-                    if (!ModeDeplacement.modeFromSpeed(newSeg.getV()).equals(ModeDeplacement.modeFromSpeed(currSegment.getV()))) {
-                        InterfaceUtilisateur.getInstance().getGUI().updateNavigationModeDisplay(ModeDeplacement.modeFromSpeed(newSeg.getV()));
-                    }
                     currSegment = newSeg;
                     
                     InterfaceUtilisateur.getInstance().getGUI().log("Nouveau Triplet: " + currSegment);
@@ -98,6 +97,8 @@ public class SystemeNavigation implements Subscriber<List<ObjetSpatial>> {
             }
             shipMover.applyPlan(currSegment);
         }
+
+        InterfaceUtilisateur.getInstance().getGUI().updateNavigationModeDisplay(ModeDeplacement.modeFromSpeed(currSegment.getV()));
         
         shipMover.updatePropulsors();
 

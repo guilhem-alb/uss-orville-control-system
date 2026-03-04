@@ -12,8 +12,8 @@ public class InterfaceGraphique {
     private static final int MAX_LOGS      = 10;
 
     private static final String TOP_SEPARATOR    = "===================== USS ORVILLE =====================";
-    private static final String MID_SEPARATOR    = "===================== LOGS =====================";
-    private static final String BOTTOM_SEPARATOR = "================================================";
+    private static final String MID_SEPARATOR    = "========================= LOGS ========================";
+    private static final String BOTTOM_SEPARATOR = "=======================================================";
 
     private final TerminalDisplayer displayer;
 

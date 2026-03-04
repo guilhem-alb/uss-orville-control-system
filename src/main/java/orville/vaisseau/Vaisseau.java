@@ -33,17 +33,16 @@ public class Vaisseau extends ObjetSpatial {
     private  GestionnaireDetection detector;
     private  PanneauDeControle controls;
 
-    public Vaisseau(Vecteur3D initialPos, List<Composant> components) {
+    public Vaisseau(Vecteur3D initialPos, List<Composant> components, List<IPropulseur> propulseurs) {
         super(initialPos, ObjetSpatial.Type.VAISSEAU);
         this.components = components;
 
-        this.createSystems();
+        this.createSystems(propulseurs);
 
-        //InterfaceUtilisateur.getInstance().startReading();
+        InterfaceUtilisateur.getInstance().startReading();
     }
 
-    private void createSystems() {
-        List<IPropulseur> propulsors = new ArrayList<>();
+    private void createSystems(List<IPropulseur> propulsors) {
         SH9 hyperdriveMotor = null;
         List<Bouclier> shields = new ArrayList<>();
         List<Canon> weapons = new ArrayList<>();
@@ -99,7 +98,6 @@ public class Vaisseau extends ObjetSpatial {
         }
 
         this.detector.updateDetection();
-        System.out.println("OUI");
         this.navSystem.updateNavigation();
 
         InterfaceGraphique gui = InterfaceUtilisateur.getInstance().getGUI();
