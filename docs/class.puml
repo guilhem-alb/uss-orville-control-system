@@ -33,6 +33,8 @@ class Canon {
 enum Position {
   FRONT
   BACK
+  LEFT
+  RIGHT
 }
 
 Bouclier <.. Position

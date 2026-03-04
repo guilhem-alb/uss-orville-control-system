@@ -1,7 +1,7 @@
 package orville.vaisseau.composants.deplacement;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 import orville.vaisseau.composants.Composant;
 
@@ -35,7 +35,7 @@ public class SystemePropulsion {
         }
 
         public Builder addMIE3() {
-            MIE3 m = new MIE3();
+            Moteur m = MoteurFactory.creerMoteur("MIE3");
             componentsList.add(m);
             propulseurs.add(m);
 
@@ -44,7 +44,7 @@ public class SystemePropulsion {
 
         public Builder addMA4(int nb) {
             for (int i = 0; i < nb; i++) {
-                MA4 m = new MA4();
+                Moteur m = MoteurFactory.creerMoteur("MA4");
                 componentsList.add((Composant) m);
                 propulseurs.add((IPropulseur) m);
             }
@@ -53,7 +53,7 @@ public class SystemePropulsion {
 
         public Builder addMA8(int nb) {
             for (int i = 0; i < nb; i++) {
-                MA8 m = new MA8();
+                Moteur m = MoteurFactory.creerMoteur("MA8");
                 componentsList.add((Composant) m);
                 propulseurs.add((IPropulseur) m);
             }
@@ -62,7 +62,7 @@ public class SystemePropulsion {
 
         public Builder addMA22(int nb) {
             for (int i = 0; i < nb; i++) {
-                MA22 m = new MA22();
+                Moteur m = MoteurFactory.creerMoteur("MA22");
                 componentsList.add((Composant) m);
                 propulseurs.add((IPropulseur) m);
             }
