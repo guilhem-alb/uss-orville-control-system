@@ -251,5 +251,19 @@ class Espace {
   +simulate()
 }
 
+class InterfaceGraphique{
+  
+}
+class InterfaceUtilisateur{
+
+}
+
+class LecteurEntree{
+
+}
+InterfaceGraphique*-- InterfaceUtilisateur
+InterfaceGraphique*-- LecteurEntree
+PanneauDeControle *--InterfaceGraphique 
+
 Espace *-- ObjetSpatial
 @enduml
