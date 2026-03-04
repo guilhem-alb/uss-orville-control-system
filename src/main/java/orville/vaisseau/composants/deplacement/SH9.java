@@ -10,15 +10,10 @@ import orville.vaisseau.composants.energie.IConsommationEnergie;
  * Accélère le vaisseau avec une force élevée et constante.
  * Consommation élevée.
  */
-<<<<<<< HEAD
 public class SH9 extends Composant implements IConsommationEnergie, IPropulseur {
     // Forces (valeurs interpolées des intervalles hyperdrive et poids du vaisseau pour simplifier)
     private static final double MAX_FORCE = 2e12;
     private static final double MIN_FORCE = 5e8; 
-=======
-public class SH9 extends Composant implements IConsommationEnergie, IPropulseur{
-    private static final double FORCE_FACTOR = 1e9;
->>>>>>> 2c1c73bf6695b5346e4dc21eedfe6981162da1fc
     private static final double CONSUMPTION = 100;
 
     private Vecteur3D forceVector;
