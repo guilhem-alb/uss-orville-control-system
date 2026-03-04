@@ -8,12 +8,14 @@ import orville.vaisseau.composants.ComposantVisiteur;
 import orville.vaisseau.composants.Position;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
 
+
 public class Canon extends Composant implements IConsommationEnergie {
     private static final double CONS_PER_SHOT = 10;
 
     private final Position pos;
 
     private double nextConsumption = 0;
+
 
     public Canon(Position pos) {
         this.pos = pos;

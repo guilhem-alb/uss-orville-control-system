@@ -23,6 +23,7 @@ public abstract class Moteur extends Composant implements IConsommationReglable,
         this.powerLevel = power;
     }
 
+
     @Override
     public void toggle() {
         super.toggle();

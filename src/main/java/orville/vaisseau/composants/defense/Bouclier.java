@@ -5,7 +5,8 @@ import orville.vaisseau.composants.ComposantVisiteur;
 import orville.vaisseau.composants.Position;
 import orville.vaisseau.composants.energie.IConsommationReglable;
 
-public abstract class Bouclier extends Composant implements IConsommationReglable {
+
+public abstract class Bouclier extends Composant implements IConsommationReglable{
     protected final double consumptionRate;
 
     protected double maxPower = 100;
