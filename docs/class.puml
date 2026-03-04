@@ -143,7 +143,6 @@ class DetecteurCollision {
 }
 
 DetecteurCollision o-- Scanner
-SystemeDeNavigation o-- DetecteurCollision
 
 class PanneauDeControle {
   +goTo()
@@ -231,7 +230,9 @@ GestionnaireCollision o-- GestionnaireDeplacement
 
 SystemeDeNavigation *-- GestionnaireCollision
 
-class Vaisseau 
+class Vaisseau {
+  +updateSystems()
+}
 ObjetSpatial <|-- Vaisseau
 Vaisseau *-- SystemeDeNavigation
 Vaisseau *-- PanneauDeControle
@@ -246,24 +247,66 @@ Triplet <.. GestionnaireDeplacement
 Triplet <.. PlanificateurItineraire
 
 class Espace {
+  -instance: Espace
+  -Espace
   -resolveCollisions()
+  +getInstance()
   +spawnObject()
   +simulate()
 }
 
-class InterfaceGraphique{
-  
-}
-class InterfaceUtilisateur{
+Espace <.. Espace
 
+class InterfaceGraphique{
+  -messages: list
+  +setDisplay()
+  +render()
+}
+
+class InterfaceUtilisateur{
+  -instance: InterfaceUtilisateur
+  -inputThread: thread
+  -InterfaceUtilisateur
+  +getInstance()
+  +getGui()
+  +getInputs()
 }
 
 class LecteurEntree{
-
+  -inputs: list[String]
+  +run()
+  +getInputs()
 }
-InterfaceGraphique*-- InterfaceUtilisateur
-InterfaceGraphique*-- LecteurEntree
-PanneauDeControle *--InterfaceGraphique 
+
+InterfaceUtilisateur <.. InterfaceUtilisateur
+InterfaceUtilisateur *-- InterfaceGraphique
+InterfaceUtilisateur *-- LecteurEntree
+LecteurEntree --- PanneauDeControle
 
 Espace *-- ObjetSpatial
+
+interface Publisher {
+    +subscribe()
+    +unsubscribe()
+    +notifySubscribers()
+}
+
+interface Subscriber {
+  +update()
+}
+
+Subscriber <|.. SystemeDeNavigation
+Publisher <|.. DetecteurCollision
+
+Publisher o-- Subscriber
+
+Vaisseau *-- SystemePropulsion
+
+interface ComposantVisiteur {
+  +visit()
+}
+
+Composant <.. ComposantVisiteur
+ComposantVisiteur <|-- ComposantInfoCollecteur 
+InterfaceGraphique *-- ComposantInfoCollecteur
 @enduml

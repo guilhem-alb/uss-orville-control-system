@@ -40,7 +40,7 @@ Contient toutes les classe composants et servant au vaisseau et à sa simulation
 
 ### App
 
-Le point d'entrée de l'application, construit un vaisseau et lance un thread de simulation
+Le point d'entrée de l'application, construit un vaisseau, lui donne une destination pré-determinée et lance un thread de simulation.
 
 
 ## Documentation
