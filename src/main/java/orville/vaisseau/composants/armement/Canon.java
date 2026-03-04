@@ -6,10 +6,9 @@ import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.Position;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
-import orville.vaisseau.visitor.ComposantVisitor;
-import orville.vaisseau.visitor.VisitableComposant;
 
-public class Canon extends Composant implements IConsommationEnergie, VisitableComposant {
+
+public class Canon extends Composant implements IConsommationEnergie {
     private static final double CONS_PER_SHOT = 10;
     private static final double PROJECTILE_SPEED = 1000000; // km.s^-1
     private static final int WINDUP_SPEED = 10; //
@@ -19,10 +18,6 @@ public class Canon extends Composant implements IConsommationEnergie, VisitableC
     private int timeToNextShot = 0;
     private double nextConsumption = 0;
 
-    @Override
-    public void accept(ComposantVisitor visitor) {
-      visitor.visit(this);
-    }
 
     public Canon(Position pos) {
         this.pos = pos;

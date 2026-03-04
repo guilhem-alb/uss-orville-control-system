@@ -3,10 +3,9 @@ package orville.vaisseau.composants.defense;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.Position;
 import orville.vaisseau.composants.energie.IConsommationReglable;
-import orville.vaisseau.visitor.ComposantVisitor;
-import orville.vaisseau.visitor.VisitableComposant;
 
-public abstract class Bouclier extends Composant implements IConsommationReglable, VisitableComposant {
+
+public abstract class Bouclier extends Composant implements IConsommationReglable{
     protected final double consumptionRate;
 
     protected double maxPower = 100;
@@ -27,10 +26,6 @@ public abstract class Bouclier extends Composant implements IConsommationReglabl
     public Position getPosition() {
         return this.position;
     }
-    public double getPowerLevel(){
-        return powerLevel;
-    }
-
 
     @Override
     public double consume() {
@@ -44,8 +39,4 @@ public abstract class Bouclier extends Composant implements IConsommationReglabl
         this.maxPower = Math.min(max / consumptionRate, 100);
     }
 
-    @Override
-    public void accept(ComposantVisitor visitor) {
-      visitor.visit(this);
-    }
 }

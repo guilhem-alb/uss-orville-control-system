@@ -3,15 +3,13 @@ package orville.vaisseau.composants.deplacement;
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.energie.IConsommationEnergie;
-import orville.vaisseau.visitor.ComposantVisitor;
-import orville.vaisseau.visitor.VisitableComposant;
 
 /**
  * Propulseur Hyperdrive
  * Accélère le vaisseau avec une force élevée et constante.
  * Consommation élevée.
  */
-public class SH9 extends Composant implements IConsommationEnergie, IPropulseur, VisitableComposant {
+public class SH9 extends Composant implements IConsommationEnergie, IPropulseur{
     private static final double FORCE_FACTOR = 1e9;
     private static final double CONSUMPTION = 100;
 
@@ -43,8 +41,4 @@ public class SH9 extends Composant implements IConsommationEnergie, IPropulseur,
         return Vecteur3D.multiply(directionVector, SH9.FORCE_FACTOR);
     }
 
-    @Override
-    public void accept(ComposantVisitor visitor) {
-      visitor.visit(this);
-}
 }

@@ -3,10 +3,8 @@ package orville.vaisseau.composants.deplacement;
 import orville.geometry.Vecteur3D;
 import orville.vaisseau.composants.Composant;
 import orville.vaisseau.composants.energie.IConsommationReglable;
-import orville.vaisseau.visitor.ComposantVisitor;
-import orville.vaisseau.visitor.VisitableComposant;
 
-public abstract class Moteur extends Composant implements IConsommationReglable, IPropulseur, VisitableComposant {
+public abstract class Moteur extends Composant implements IConsommationReglable, IPropulseur {
     protected final double consumptionRate; // e.p^-1
     protected final double forceRate; // km.s^-1.p^-1
 
@@ -24,9 +22,6 @@ public abstract class Moteur extends Composant implements IConsommationReglable,
         this.powerLevel = power;
     }
 
-    public double getPowerLevel(){
-        return powerLevel;
-    }
 
     @Override
     public void toggle() {
@@ -62,8 +57,4 @@ public abstract class Moteur extends Composant implements IConsommationReglable,
         return Vecteur3D.multiply(directionVector, forceRate * powerLevel);
     }
 
-    @Override
-    public void accept(ComposantVisitor visitor) {
-      visitor.visit(this);
-}
 }
